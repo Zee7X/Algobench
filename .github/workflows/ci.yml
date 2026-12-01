@@ -1,0 +1,35 @@
+name: CI
+
+# Checks every pull request before it can be merged into main.
+# Deploying happens in deploy.yml, only after a push to main.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Build (same base path as GitHub Pages)
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+      - name: Every topic page was generated
+        run: |
+          count=$(find out -name index.html | wc -l)
+          echo "pages: $count"
+          test "$count" -ge 80

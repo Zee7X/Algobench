@@ -10,8 +10,6 @@ export interface Topic {
   title: string;
   /** Ids of topics this one is built on. */
   requires?: string[];
-  /** True once the topic page has its figure and content. */
-  ready?: boolean;
 }
 
 export interface Module {
@@ -28,7 +26,7 @@ export interface Track {
   modules: Module[];
 }
 
-const t = (track: TrackId, slug: string, title: string, requires?: string[], ready?: boolean): Topic => ({ id: `${track}/${slug}`, slug, title, requires, ready });
+const t = (track: TrackId, slug: string, title: string, requires?: string[]): Topic => ({ id: `${track}/${slug}`, slug, title, requires });
 const d = (slug: string, title: string, requires?: string[]) => t("dsa", slug, title, requires?.map((r) => `dsa/${r}`));
 
 export const TRACKS: Track[] = [

@@ -2,11 +2,13 @@ import Link from "next/link";
 import type { Located } from "@/lib/curriculum";
 import { neighbours, requiresOf, usedBy } from "@/lib/curriculum";
 import { TopicProgress } from "@/components/TopicProgress";
+import { LESSONS } from "@/content";
 
 export function TopicPage({ entry }: { entry: Located }) {
   const requires = requiresOf(entry);
   const used = usedBy(entry);
   const { prev, next } = neighbours(entry);
+  const lesson = LESSONS[entry.topic.id];
   return (
     <article className="topic">
       <p className="crumbs">
@@ -14,8 +16,17 @@ export function TopicPage({ entry }: { entry: Located }) {
         {entry.track.id === "dsa" ? ` · Modul ${entry.module.number}: ${entry.module.title}` : null}
       </p>
       <h1>{entry.topic.title}</h1>
-
-      {entry.topic.ready ? null : (
+      {lesson ? (
+        <>
+          <p className="lead">{lesson.summary}</p>
+          <p className="meta">
+            {lesson.minutes} menit · tingkat {lesson.level}
+          </p>
+          <div className="lesson">
+            <lesson.Body />
+          </div>
+        </>
+      ) : (
         <div className="placeholder">
           <p>Materi dan figure interaktif untuk topik ini sedang disiapkan.</p>
         </div>
