@@ -1,6 +1,7 @@
 import { ServerStateFigure } from "@/figures/f2/Figures";
 import { Code, Gist, Note } from "@/components/lesson/Code";
 import { Quiz } from "@/components/lesson/Quiz";
+import { TopicRef } from "@/components/lesson/TopicRef";
 import { pick, type Lesson } from "@/content/types";
 import type { Lang } from "@/lib/i18n";
 
@@ -53,10 +54,10 @@ const rename = useMutation({
       <h2>{t("Stale-while-revalidate", "Stale-while-revalidate")}</h2>
       {t(
         <p>
-          Pola intinya: tampilkan data lama dari cache <em>sekarang</em>, lalu ambil data terbaru di belakang dan ganti diam-diam kalau berbeda. Pengguna tidak pernah melihat spinner untuk data yang pernah dilihatnya, dan tetap mendapat data terbaru dalam hitungan milidetik. Ini ide yang sama dengan header HTTP <code>Cache-Control: stale-while-revalidate</code> dan cache di backend (topik B4 dan B5), termasuk masalah tersulitnya: kapan data dianggap basi.
+          Pola intinya: tampilkan data lama dari cache <em>sekarang</em>, lalu ambil data terbaru di belakang dan ganti diam-diam kalau berbeda. Pengguna tidak pernah melihat spinner untuk data yang pernah dilihatnya, dan tetap mendapat data terbaru dalam hitungan milidetik. Ini ide yang sama dengan header HTTP <code>Cache-Control: stale-while-revalidate</code> dan cache di backend (<TopicRef id="backend/cache-lru" lang={lang} /> dan <TopicRef id="backend/cache-invalidation" lang={lang} />), termasuk masalah tersulitnya: kapan data dianggap basi.
         </p>,
         <p>
-          The core pattern: show the old data from the cache <em>now</em>, then fetch the latest in the background and quietly swap it in if it differs. Users never see a spinner for data they've seen before, and still get fresh data within milliseconds. It's the same idea as the HTTP header <code>Cache-Control: stale-while-revalidate</code> and backend caching (topics B4 and B5), including the hardest problem: deciding when data is stale.
+          The core pattern: show the old data from the cache <em>now</em>, then fetch the latest in the background and quietly swap it in if it differs. Users never see a spinner for data they've seen before, and still get fresh data within milliseconds. It's the same idea as the HTTP header <code>Cache-Control: stale-while-revalidate</code> and backend caching (<TopicRef id="backend/cache-lru" lang={lang} /> and <TopicRef id="backend/cache-invalidation" lang={lang} />), including the hardest problem: deciding when data is stale.
         </p>,
       )}
 

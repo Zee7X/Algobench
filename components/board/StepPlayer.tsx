@@ -141,9 +141,7 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
             <button type="button" className="button" onClick={() => go(0)} disabled={i === 0}>
               {t.reset}
             </button>
-            <span className="muted sp-count">
-              {i + 1} / {frames.length}
-            </span>
+            <span className="muted sp-count">{lang === "id" ? `Langkah ${i + 1} dari ${frames.length}` : `Step ${i + 1} of ${frames.length}`}</span>
           </div>
           <div className="sp-progress" aria-hidden="true">
             <span style={{ width: `${frames.length > 1 ? (i / last) * 100 : 100}%` }} />

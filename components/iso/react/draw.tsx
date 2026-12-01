@@ -1,6 +1,7 @@
 import * as React from "react";
 import { pathOf, type Flat, type KeyMark, type LegendKey, type LineTone, type SolidPaths, type Tone } from "../iso-kit";
 import { Stage } from "./live";
+import { useFigureNumber } from "@/components/lesson/FigureNumber";
 
 interface SolidProps {
   paths: SolidPaths;
@@ -162,6 +163,8 @@ interface PlateProps {
 }
 
 export function Plate({ fig, title, hint, readout, keys = [], caption, children }: PlateProps) {
+  const numbered = useFigureNumber();
+  fig = numbered ?? fig;
   return (
     <figure className="iso-figure">
       <div className="iso-plate">

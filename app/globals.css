@@ -441,3 +441,12 @@ input:focus { border-color: var(--soft); outline: none; }
 .sp-chip[data-state="done"] { background: var(--ok); border-color: var(--ok); }
 .sp-chip[data-state="out"] { opacity: .35; }
 .sp-chip[data-state="ghost"] { background: transparent; border-style: dashed; }
+
+/* Topic numbers: one source (the curriculum), shown the same way everywhere. */
+.topics li a { display: inline-flex; align-items: baseline; gap: 0; }
+.topics li[data-ready] a::before { display: none; }
+.topic-no { display: inline-block; min-width: 3.6em; font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.topic-num { margin: 0 0 6px; }
+.topic-ref { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.topic-ref-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-count { font-variant-numeric: tabular-nums; }
