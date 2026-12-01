@@ -42,6 +42,13 @@ import { lesson as dfs } from "./dsa/dfs";
 import { lesson as dijkstra } from "./dsa/dijkstra";
 import { lesson as topologicalSort } from "./dsa/topological-sort";
 import { lesson as unionFind } from "./dsa/union-find";
+import { lesson as memoization } from "./dsa/memoization";
+import { lesson as tabulation } from "./dsa/tabulation";
+import { lesson as dpKlasik } from "./dsa/dp-klasik";
+import { lesson as invariant } from "./dsa/invariant";
+import { lesson as kasusTepi } from "./dsa/kasus-tepi";
+import { lesson as floatingPoint } from "./dsa/floating-point";
+import { lesson as reviewKodeAi } from "./dsa/review-kode-ai";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/algoritma": algoritma,
@@ -85,6 +92,13 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/dijkstra": dijkstra,
   "dsa/topological-sort": topologicalSort,
   "dsa/union-find": unionFind,
+  "dsa/memoization": memoization,
+  "dsa/tabulation": tabulation,
+  "dsa/dp-klasik": dpKlasik,
+  "dsa/invariant": invariant,
+  "dsa/kasus-tepi": kasusTepi,
+  "dsa/floating-point": floatingPoint,
+  "dsa/review-kode-ai": reviewKodeAi,
   "backend/n-plus-one": nPlusOne,
 };
 
