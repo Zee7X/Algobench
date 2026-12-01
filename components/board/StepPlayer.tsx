@@ -8,9 +8,12 @@ import { boundsOf, type Frame } from "./types";
 import type { Lang } from "@/lib/i18n";
 
 const S = {
-  id: { reset: "Ulang", back: "Mundur", step: "Maju", play: "Putar", pause: "Jeda", of: "dari", hint: "Maju / mundur · panah kiri/kanan", start: "Tekan Maju untuk mulai." },
-  en: { reset: "Reset", back: "Back", step: "Step", play: "Play", pause: "Pause", of: "of", hint: "Step / back · left/right arrows", start: "Press Step to begin." },
+  id: { reset: "Ulang", back: "Mundur", step: "Maju", play: "Putar", pause: "Jeda", replay: "Putar lagi", of: "dari", hint: "Maju / mundur · panah kiri/kanan" },
+  en: { reset: "Reset", back: "Back", step: "Step", play: "Play", pause: "Pause", replay: "Replay", of: "of", hint: "Step / back · left/right arrows" },
 } as const;
+
+const STEP_MS = 1100;
+const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export interface StepPlayerProps {
   lang: Lang;
@@ -21,12 +24,13 @@ export interface StepPlayerProps {
   keys?: Array<{ mark: KeyMark; label: string }>;
   frames: Frame[];
   camera?: Partial<BoardCamera>;
-  /** Inputs that change the frames (target value, array, …), shown above the controls. */
+  /** Inputs that change the frames (target value, array, …), shown under the controls. */
   children?: React.ReactNode;
 }
 
-// Shows one frame at a time. Nothing moves on its own: the reader steps forward and back,
-// or presses Play, which runs to the last frame and stops there.
+// Shows one frame at a time. The first time the figure scrolls into view it plays through once
+// and stops on the last frame; it never loops. Picking an option plays that option once.
+// Step, Back, Reset and the arrow keys stop playback. Reduced-motion users get no autoplay.
 export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children }: StepPlayerProps) {
   const t = S[lang];
   const [i, setI] = React.useState(0);
@@ -34,27 +38,61 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
   const last = frames.length - 1;
   const cam: BoardCamera = { width: 640, height: 340, ...camera };
   const bounds = React.useMemo(() => boundsOf(frames), [frames]);
+  const root = React.useRef<HTMLDivElement>(null);
+  const touched = React.useRef(false);
+  const first = React.useRef(true);
 
+  // New frames (the reader picked another option): back to the start and play that option once.
   React.useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     setI(0);
-    setPlaying(false);
+    setPlaying(!reducedMotion());
   }, [frames]);
+
+  // Play once when the figure is first mostly on screen.
+  React.useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (reducedMotion()) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          if (!touched.current) setPlaying(true);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   React.useEffect(() => {
     if (!playing) return;
     if (i >= last) return setPlaying(false);
-    const timer = window.setTimeout(() => setI((n) => Math.min(last, n + 1)), 900);
+    const timer = window.setTimeout(() => setI((n) => Math.min(last, n + 1)), STEP_MS);
     return () => window.clearTimeout(timer);
   }, [playing, i, last]);
 
   const frame = frames[Math.min(i, last)];
   const go = (n: number) => {
+    touched.current = true;
     setPlaying(false);
     setI(Math.max(0, Math.min(last, n)));
   };
+  const toggle = () => {
+    touched.current = true;
+    if (i >= last) {
+      setI(0);
+      setPlaying(true);
+    } else setPlaying((p) => !p);
+  };
 
   return (
-    <div className="sp">
+    <div className="sp" ref={root} onPointerDownCapture={() => (touched.current = true)}>
       <Plate fig={fig} title={title} hint={t.hint} readout={frame.readout ?? `${i + 1} ${t.of} ${frames.length}`} keys={keys} caption={caption}>
         <div
           tabIndex={0}
@@ -65,32 +103,38 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
             if (e.key === "ArrowLeft") (e.preventDefault(), go(i - 1));
             if (e.key === "Home") (e.preventDefault(), go(0));
             if (e.key === "End") (e.preventDefault(), go(last));
+            if (e.key === " ") (e.preventDefault(), toggle());
           }}
         >
           <Board scene={frame.scene} bounds={bounds} camera={cam} label={label} />
         </div>
+        <div className="sp-bar">
+          <div className="controls">
+            <button type="button" className="button btn-primary sp-play" onClick={toggle}>
+              {playing ? t.pause : i >= last ? t.replay : t.play}
+            </button>
+            <button type="button" className="button" onClick={() => go(i - 1)} disabled={i === 0}>
+              {t.back}
+            </button>
+            <button type="button" className="button" onClick={() => go(i + 1)} disabled={i >= last}>
+              {t.step}
+            </button>
+            <button type="button" className="button" onClick={() => go(0)} disabled={i === 0}>
+              {t.reset}
+            </button>
+            <span className="muted sp-count">
+              {i + 1} / {frames.length}
+            </span>
+          </div>
+          <div className="sp-progress" aria-hidden="true">
+            <span style={{ width: `${frames.length > 1 ? (i / last) * 100 : 100}%` }} />
+          </div>
+          <p className="sp-say" role="status">
+            {frame.say}
+          </p>
+        </div>
       </Plate>
       {children ? <div className="hm-panel sp-inputs">{children}</div> : null}
-      <div className="controls">
-        <button type="button" className="button" onClick={() => go(0)} disabled={i === 0}>
-          {t.reset}
-        </button>
-        <button type="button" className="button" onClick={() => go(i - 1)} disabled={i === 0}>
-          {t.back}
-        </button>
-        <button type="button" className="button" aria-pressed={false} onClick={() => go(i + 1)} disabled={i >= last}>
-          {t.step}
-        </button>
-        <button type="button" className="button button-quiet" onClick={() => (i >= last ? (setI(0), setPlaying(true)) : setPlaying((p) => !p))}>
-          {playing ? t.pause : t.play}
-        </button>
-        <span className="muted">
-          {i + 1} / {frames.length}
-        </span>
-      </div>
-      <p className="sp-say" role="status">
-        {frame.say}
-      </p>
     </div>
   );
 }

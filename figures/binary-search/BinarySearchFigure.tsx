@@ -160,9 +160,7 @@ export function BinarySearchFigure({ lang }: { lang: Lang }) {
             <g key={`${i}-${stateOf(i)}`} dangerouslySetInnerHTML={{ __html: blockSvg(i, stateOf(i)) }} />
           ))}
         </IsoFigure>
-      </Plate>
-
-      <div className="hm-panel">
+      <div className="hm-panel plate-panel">
         <div className="bs-targets" role="group" aria-label={t.pick}>
           {[...VALUES, 50].map((v) => (
             <button key={v} type="button" className="button" aria-pressed={v === target} onClick={() => choose(v)}>
@@ -187,6 +185,7 @@ export function BinarySearchFigure({ lang }: { lang: Lang }) {
           {missing ? t.missing(target, steps.length) : ""}
         </p>
       </div>
+      </Plate>
     </div>
   );
 }

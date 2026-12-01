@@ -195,9 +195,7 @@ export function HashMapFigure({ lang }: { lang: Lang }) {
             </g>
           ))}
         </IsoFigure>
-      </Plate>
-
-      <div className="hm-panel">
+      <div className="hm-panel plate-panel">
         <div className="hm-row">
           <label>
             key
@@ -234,6 +232,7 @@ export function HashMapFigure({ lang }: { lang: Lang }) {
           {message}
         </p>
       </div>
+      </Plate>
     </div>
   );
 }

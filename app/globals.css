@@ -406,3 +406,25 @@ input:focus { border-color: var(--soft); outline: none; }
 .sp-inputs input { width: 220px; }
 .bd-link .iso-line { stroke-width: 1.15; }
 .bd-link[data-state="active"] .iso-dots, .bd-link[data-state="active"] circle { fill: var(--accent); }
+
+/* Step player: controls sit inside the plate, right under the board, so they are on screen with it. */
+.sp .iso-svg { max-height: min(58vh, 520px); }
+.sp-bar { margin-top: 14px; }
+.sp-bar .controls { margin: 0 0 10px; }
+.sp-play { min-width: 104px; }
+.sp-count { margin-left: auto; }
+.sp-progress { height: 2px; background: var(--line); margin: 0 0 12px; }
+.sp-progress span { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+.sp-bar .sp-say { margin: 0; min-height: 3.2em; }
+.sp-inputs { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .sp-progress span { transition: none; } }
+@media (max-width: 560px) {
+  .sp-bar .controls .button { padding-left: 12px; padding-right: 12px; }
+  .sp-count { margin-left: 0; }
+}
+.sp .sp-play { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sp .sp-play:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
+/* Lesson figures never fill the whole screen, so their buttons stay in view with them. */
+.lesson .iso-figure .iso-svg { max-height: min(48vh, 520px); }
+@media (max-height: 760px) and (min-width: 561px) { .lesson .iso-plate { padding-top: 40px; padding-bottom: 40px; } .lesson .iso-figure { margin: 20px 0 24px; } }
+.plate-panel { margin: 14px 0 0; padding: 16px 0 0; background: none; border: 0; border-top: 1px solid var(--line); }
