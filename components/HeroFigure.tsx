@@ -1,9 +1,10 @@
 import * as k from "@/components/iso/iso-kit";
 import { Dots, FaceText, IsoFigure, Line, Solid } from "@/components/iso/react/draw";
+import type { Lang } from "@/lib/i18n";
 
 // The home page figure: DSA is the foundation slab, backend and frontend stand on it.
-const W = 560;
-const H = 300;
+const W = 520;
+const H = 360;
 const PLATE = { x: -120, y: -60, w: 240, d: 120, r: 8 };
 const BASE = { x: -96, y: -40, w: 192, d: 80, r: 4 };
 const BASE_H = 14;
@@ -14,11 +15,12 @@ const TOWERS = [
 
 const P = k.fitProjection([...k.boxCorners(PLATE, -14, 0), ...k.boxCorners(BASE, 0, BASE_H + 60)], W, H, { pad: 22, azimuth: 40 });
 
-export function HeroFigure() {
+export function HeroFigure({ lang }: { lang: Lang }) {
   const screws = k.corners(PLATE, 10);
   const top = BASE_H;
   return (
-    <IsoFigure width={W} height={H} label="Fondasi struktur data dan algoritma, dengan backend dan frontend berdiri di atasnya.">
+    <div className="on-blue">
+    <IsoFigure width={W} height={H} label={lang === "id" ? "Fondasi struktur data dan algoritma, dengan backend dan frontend berdiri di atasnya." : "A foundation of data structures and algorithms, with backend and frontend standing on it."}>
       <path className="iso-halo" d={k.haloOf(PLATE, -14, 12, P)} />
       {k.corners(PLATE, 22).map(([x, y]) => (
         <Solid key={`${x},${y}`} paths={k.cylinder(x, y, 6, -14, 3, P, 24)} tone="lo" />
@@ -28,7 +30,7 @@ export function HeroFigure() {
       <Dots points={screws.map(([x, y]) => k.iso([x, y, 0], P))} size={0.5} />
       <Solid paths={k.slabOf(BASE, 0, BASE_H, P, 4, 0.8)} tone="hi" inner={<Line d={k.sideSeam(BASE, 7, P, 4)} tone="faint" />} />
       <FaceText transform={k.sideMatrix([BASE.x + BASE.w, 0], 9.4, P, "right")} size={5.4} tone="mid" anchor="middle">
-        FONDASI · DSA
+        {lang === "id" ? "FONDASI · DSA" : "FOUNDATION · DSA"}
       </FaceText>
       {TOWERS.map((tower) => (
         <g key={tower.label}>
@@ -40,5 +42,6 @@ export function HeroFigure() {
         </g>
       ))}
     </IsoFigure>
+    </div>
   );
 }

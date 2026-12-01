@@ -5,6 +5,40 @@ import * as k from "@/components/iso/iso-kit";
 import { Dots, FaceText, IsoFigure, Line, Plate, Solid } from "@/components/iso/react/draw";
 import { useStillness } from "@/components/iso/react/live";
 import { CAPACITY, dequeue, empty, enqueue, order, tailOf, type Ring } from "./model";
+import type { Lang } from "@/lib/i18n";
+
+const S = {
+  id: {
+    full: (v: number) => `enqueue(${v}) -> penuh, kapasitas ${CAPACITY}`,
+    added: (v: number, all: string) => `enqueue(${v}) -> [${all}]`,
+    empty: "dequeue() -> kosong",
+    removed: (v: number, rest: string) => `dequeue() -> ${v}, sisa [${rest}]`,
+    title: "Queue: baki putar",
+    hint: "Enqueue / dequeue · panah kanan/kiri",
+    keyHead: "Head: barang yang keluar berikutnya",
+    keyTail: "Tail: kantong yang diisi berikutnya",
+    caption: `Baki dengan ${CAPACITY} kantong bernomor 0 sampai ${CAPACITY - 1}. Barang masuk di tail dan keluar di head, jadi yang pertama masuk adalah yang pertama keluar. Kedua lengan berputar ke kantong berikutnya, dan setelah kantong ${CAPACITY - 1} kembali ke 0. Tidak ada barang yang perlu digeser.`,
+    group: "Queue. Panah kanan untuk enqueue, panah kiri untuk dequeue.",
+    label: "Baki putar bundar dengan delapan kantong bernomor. Balok bernomor duduk di kantong yang terisi. Lengan biru menunjuk ke head, lengan merah menunjuk ke tail.",
+    order: "urutan keluar",
+    none: "kosong",
+  },
+  en: {
+    full: (v: number) => `enqueue(${v}) -> full, capacity ${CAPACITY}`,
+    added: (v: number, all: string) => `enqueue(${v}) -> [${all}]`,
+    empty: "dequeue() -> empty",
+    removed: (v: number, rest: string) => `dequeue() -> ${v}, left [${rest}]`,
+    title: "Queue: rotary tray",
+    hint: "Enqueue / dequeue · right/left arrows",
+    keyHead: "Head: the item that leaves next",
+    keyTail: "Tail: the pocket that fills next",
+    caption: `A tray with ${CAPACITY} pockets numbered 0 to ${CAPACITY - 1}. Items enter at the tail and leave at the head, so the first in is the first out. Both arms turn to the next pocket, and after pocket ${CAPACITY - 1} they wrap back to 0. Nothing ever has to be shifted.`,
+    group: "Queue. Right arrow to enqueue, left arrow to dequeue.",
+    label: "A round rotary tray with eight numbered pockets. Numbered blocks sit in the filled pockets. The blue arm points at the head, the red arm at the tail.",
+    order: "leaves in order",
+    none: "empty",
+  },
+} as const;
 
 // A rotary tray with eight numbered pockets. Two arms on the hub point at pockets:
 // the head arm (black) at the item that leaves next, the tail arm (red) at the pocket the next item fills.
@@ -73,7 +107,10 @@ const blockSvg = (i: number, value: number, front: boolean) => {
   );
 };
 
-export function QueueFigure() {
+export function QueueFigure({ lang }: { lang: Lang }) {
+  const t = S[lang];
+  const tRef = React.useRef(t);
+  tRef.current = t;
   const still = useStillness();
   const [q, setQ] = React.useState<Ring>(() => [4, 7, 2].reduce((r, v) => enqueue(r, v).q, empty()));
   const [next, setNext] = React.useState(5);
@@ -93,20 +130,20 @@ export function QueueFigure() {
   const doEnqueue = React.useCallback(() => {
     const value = nextRef.current;
     const r = enqueue(qRef.current, value);
-    if (!r.ok) return say(`enqueue(${value}) -> penuh, kapasitas ${CAPACITY}`);
+    if (!r.ok) return say(tRef.current.full(value));
     qRef.current = r.q;
     setQ(r.q);
     const n = (value % 9) + 1;
     nextRef.current = n;
     setNext(n);
-    say(`enqueue(${value}) -> [${order(r.q).join(", ")}]`);
+    say(tRef.current.added(value, order(r.q).join(", ")));
   }, []);
   const doDequeue = React.useCallback(() => {
     const r = dequeue(qRef.current);
-    if (r.value === null) return say("dequeue() -> kosong");
+    if (r.value === null) return say(tRef.current.empty);
     qRef.current = r.q;
     setQ(r.q);
-    say(`dequeue() -> ${r.value}, sisa [${order(r.q).join(", ")}]`);
+    say(tRef.current.removed(r.value, order(r.q).join(", ")));
   }, []);
 
   React.useEffect(() => {
@@ -162,25 +199,25 @@ export function QueueFigure() {
     <div className="qu">
       <Plate
         fig="Fig 1.5"
-        title="Queue: baki putar"
-        hint="Enqueue / dequeue · panah kanan/kiri"
+        title={t.title}
+        hint={t.hint}
         readout={readout}
         keys={[
-          { mark: "lit", label: "Head: barang yang keluar berikutnya" },
-          { mark: "red", label: "Tail: kantong yang diisi berikutnya" },
+          { mark: "lit", label: t.keyHead },
+          { mark: "red", label: t.keyTail },
         ]}
-        caption={`Baki dengan ${CAPACITY} kantong bernomor 0 sampai ${CAPACITY - 1}. Barang masuk di tail dan keluar di head, jadi yang pertama masuk adalah yang pertama keluar. Kedua lengan berputar ke kantong berikutnya, dan setelah kantong ${CAPACITY - 1} kembali ke 0. Tidak ada barang yang perlu digeser.`}
+        caption={t.caption}
       >
         <div
           tabIndex={0}
           role="group"
-          aria-label="Queue. Panah kanan untuk enqueue, panah kiri untuk dequeue."
+          aria-label={t.group}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") (e.preventDefault(), act(doEnqueue)());
             if (e.key === "ArrowLeft") (e.preventDefault(), act(doDequeue)());
           }}
         >
-          <IsoFigure width={W} height={H} label="Baki putar bundar dengan delapan kantong bernomor. Balok bernomor duduk di kantong yang terisi. Lengan hitam menunjuk ke head, lengan merah menunjuk ke tail.">
+          <IsoFigure width={W} height={H} label={t.label}>
             <Static />
             <path ref={headArm} className="iso-line" data-tone="lit" data-free="end" style={{ strokeWidth: 1.6 }} d={armD(angleOf(q.head), SLOT_R - BLOCK - 4, TOP + 0.1)} />
             <path ref={tailArm} className="iso-line" data-tone="red" data-free="end" style={{ strokeWidth: 1.6 }} d={armD(angleOf(tailOf(q)), SLOT_R - BLOCK - 7, TOP + 2.2)} />
@@ -207,7 +244,7 @@ export function QueueFigure() {
         <button type="button" className="button" onClick={act(doDequeue)} disabled={!q.size}>
           dequeue()
         </button>
-        <span className="muted">urutan keluar: {items.length ? items.join(", ") : "kosong"}</span>
+        <span className="muted">{t.order}: {items.length ? items.join(", ") : t.none}</span>
       </div>
       <ol className="oplog" aria-live="polite">
         {log.map((line, i) => (

@@ -5,6 +5,40 @@ import * as k from "@/components/iso/iso-kit";
 import { Dots, FaceText, IsoFigure, Line, Plate, Solid } from "@/components/iso/react/draw";
 import { useStillness } from "@/components/iso/react/live";
 import { CAPACITY, peek, pop, push } from "./model";
+import type { Lang } from "@/lib/i18n";
+
+const S = {
+  id: {
+    full: (v: number) => `push(${v}) -> penuh, kapasitas ${CAPACITY}`,
+    empty: "pop() -> kosong",
+    popped: (v: number, rest: string) => `pop() -> ${v}, sisa [${rest}]`,
+    readout: (n: number, top: number) => `isi ${n} dari ${CAPACITY} · atas: ${top}`,
+    readoutEmpty: `kosong · kapasitas ${CAPACITY}`,
+    title: "Stack: dispenser piring",
+    hint: "Push / Pop · panah atas/bawah",
+    keyTop: "Piring paling atas: satu-satunya yang bisa diambil (peek)",
+    keyRest: "Piring lain menunggu di bawahnya",
+    caption: `Dispenser piring berpegas: setiap push, alas turun satu piring sehingga piring teratas selalu menunggu di bibir rak. Pop hanya bisa mengambil piring teratas. Kapasitas ${CAPACITY} piring.`,
+    group: "Stack. Panah atas untuk push, panah bawah untuk pop.",
+    label: "Dispenser piring berpegas di atas alas. Empat tiang memegang rangka di atas; piring bernomor bertumpuk di atas alas yang turun setiap ada piring baru. Piring teratas ditandai.",
+    peekEmpty: "kosong",
+  },
+  en: {
+    full: (v: number) => `push(${v}) -> full, capacity ${CAPACITY}`,
+    empty: "pop() -> empty",
+    popped: (v: number, rest: string) => `pop() -> ${v}, left [${rest}]`,
+    readout: (n: number, top: number) => `${n} of ${CAPACITY} · top: ${top}`,
+    readoutEmpty: `empty · capacity ${CAPACITY}`,
+    title: "Stack: plate dispenser",
+    hint: "Push / Pop · up/down arrows",
+    keyTop: "Top plate: the only one you can take (peek)",
+    keyRest: "The other plates wait underneath",
+    caption: `A spring-loaded plate dispenser: on every push the platform sinks by one plate, so the top plate always waits at the rim. Pop can only take the top plate. Capacity ${CAPACITY} plates.`,
+    group: "Stack. Up arrow to push, down arrow to pop.",
+    label: "A spring-loaded plate dispenser on a base. Four posts hold a frame at the top; numbered plates stack on a platform that sinks for every new plate. The top plate is marked.",
+    peekEmpty: "empty",
+  },
+} as const;
 
 // A spring-loaded plate dispenser: plates sit on a platform that sinks one plate per push,
 // so the top plate always waits at the rim. Only the top plate can be taken.
@@ -99,7 +133,10 @@ function Front() {
   );
 }
 
-export function StackFigure() {
+export function StackFigure({ lang }: { lang: Lang }) {
+  const t = S[lang];
+  const tRef = React.useRef(t);
+  tRef.current = t;
   const still = useStillness();
   const [stack, setStack] = React.useState<number[]>([3, 8, 5]);
   const [next, setNext] = React.useState(1);
@@ -125,7 +162,7 @@ export function StackFigure() {
   const doPush = React.useCallback(() => {
     const value = nextRef.current;
     const r = push(stackRef.current, value);
-    if (!r.ok) return say(`push(${value}) -> penuh, kapasitas ${CAPACITY}`);
+    if (!r.ok) return say(tRef.current.full(value));
     const key = counter.current++;
     zs.current.set(key, RIM + 40);
     stackRef.current = r.stack;
@@ -139,7 +176,7 @@ export function StackFigure() {
 
   const doPop = React.useCallback(() => {
     const r = pop(stackRef.current);
-    if (r.value === undefined) return say("pop() -> kosong");
+    if (r.value === undefined) return say(tRef.current.empty);
     const gone = keyOf.current[keyOf.current.length - 1];
     setLeaving({ value: r.value, at: zs.current.get(gone) ?? RIM });
     zs.current.delete(gone);
@@ -147,7 +184,7 @@ export function StackFigure() {
     keyOf.current = keyOf.current.slice(0, -1);
     setStack(r.stack);
     setKeys(keyOf.current);
-    say(`pop() -> ${r.value}, sisa [${r.stack.join(", ")}]`);
+    say(tRef.current.popped(r.value, r.stack.join(", ")));
   }, []);
 
   // Idle tour: push, push, pop, … until someone uses the controls.
@@ -215,31 +252,31 @@ export function StackFigure() {
     fn();
   };
   const top = peek(stack);
-  const readout = stack.length ? `isi ${stack.length} dari ${CAPACITY} · atas: ${top}` : `kosong · kapasitas ${CAPACITY}`;
+  const readout = stack.length ? t.readout(stack.length, top) : t.readoutEmpty;
 
   return (
     <div className="st">
       <Plate
         fig="Fig 1.4"
-        title="Stack: dispenser piring"
-        hint="Push / Pop · panah atas/bawah"
+        title={t.title}
+        hint={t.hint}
         readout={readout}
         keys={[
-          { mark: "lit", label: "Piring paling atas: satu-satunya yang bisa diambil (peek)" },
-          { mark: "raised", label: "Piring lain menunggu di bawahnya" },
+          { mark: "lit", label: t.keyTop },
+          { mark: "raised", label: t.keyRest },
         ]}
-        caption={`Dispenser piring berpegas: setiap push, alas turun satu piring sehingga piring teratas selalu menunggu di bibir rak. Pop hanya bisa mengambil piring teratas. Kapasitas ${CAPACITY} piring.`}
+        caption={t.caption}
       >
         <div
           tabIndex={0}
           role="group"
-          aria-label="Stack. Panah atas untuk push, panah bawah untuk pop."
+          aria-label={t.group}
           onKeyDown={(e) => {
             if (e.key === "ArrowUp") (e.preventDefault(), act(doPush)());
             if (e.key === "ArrowDown") (e.preventDefault(), act(doPop)());
           }}
         >
-          <IsoFigure width={W} height={H} label="Dispenser piring berpegas di atas alas. Empat tiang memegang cincin di atas; piring bernomor bertumpuk di atas alas yang turun setiap ada piring baru. Piring teratas ditandai hitam.">
+          <IsoFigure width={W} height={H} label={t.label}>
             <Static />
             <g ref={platform} />
             {keys.map((key, i) => (
@@ -263,7 +300,7 @@ export function StackFigure() {
         <button type="button" className="button" onClick={act(doPop)} disabled={!stack.length}>
           pop()
         </button>
-        <span className="muted">peek(): {top ?? "kosong"}</span>
+        <span className="muted">peek(): {top ?? t.peekEmpty}</span>
       </div>
       <ol className="oplog" aria-live="polite">
         {log.map((line, i) => (

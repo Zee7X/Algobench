@@ -4,6 +4,28 @@ import * as React from "react";
 import * as k from "@/components/iso/iso-kit";
 import { IsoFigure, Plate } from "@/components/iso/react/draw";
 import { useStillness } from "@/components/iso/react/live";
+import type { Lang } from "@/lib/i18n";
+
+const S = {
+  id: {
+    hint: "Klik untuk ganti mode",
+    keyLit: "Data author: satu kartu per post",
+    keyRaised: (n: number) => `Baris post (${n} per halaman)`,
+    keyDim: "Pin penghitung: naik satu setiap query",
+    stage: "Ganti mode N+1 atau eager loading (Enter, Spasi, atau panah kiri/kanan)",
+    label: (n: number) => `Lemari arsip database di belakang, rel dengan kereta di tengah, dan rak aplikasi berisi ${n} slot post di depan. Setiap kali kereta bolak-balik ke lemari, satu query dikirim dan satu pin penghitung naik.`,
+    mode: "Mode",
+  },
+  en: {
+    hint: "Click to switch mode",
+    keyLit: "Author data: one card per post",
+    keyRaised: (n: number) => `Post rows (${n} per page)`,
+    keyDim: "Counter pins: one rises per query",
+    stage: "Switch between N+1 and eager loading (Enter, Space, or left/right arrows)",
+    label: (n: number) => `A database filing cabinet at the back, a rail with a shuttle in the middle, and an app tray with ${n} post slots at the front. Every round trip of the shuttle sends one query and raises one counter pin.`,
+    mode: "Mode",
+  },
+} as const;
 
 type Mode = "nplus1" | "eager";
 interface Trip {
@@ -40,7 +62,7 @@ const T_UNLOAD = 0.3;
 const TRIP = T_GO + T_LOAD + T_BACK + T_UNLOAD;
 const HOLD = 2.8;
 const ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-const fmt = (ms: number) => ms.toFixed(1).replace(".", ",");
+const fmtFor = (lang: Lang) => (ms: number) => (lang === "id" ? ms.toFixed(1).replace(".", ",") : ms.toFixed(1));
 
 function stateAt(D: NPlusOneData, mode: Mode, t: number) {
   const plan = D.PLANS[mode];
@@ -81,7 +103,8 @@ function stateAt(D: NPlusOneData, mode: Mode, t: number) {
   return s;
 }
 
-export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: string; data: NPlusOneData; width: number; height: number; caption: string }) {
+export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: { svg: string; data: NPlusOneData; width: number; height: number; caption: string; lang: Lang }) {
+  const t = S[lang];
   const still = useStillness();
   const [mode, setMode] = React.useState<Mode>("nplus1");
   const root = React.useRef<HTMLDivElement | null>(null);
@@ -113,6 +136,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: 
       const g = svgEl.querySelector(`[data-part="drawer-${name}"]`)!;
       return { name, col, box: g.querySelector("[data-box]")!, front: g.querySelector("[data-front]")!, out: -1 };
     });
+    const fmt = fmtFor(lang);
     const show = (node: Element, on: boolean) => {
       const v = on ? "visible" : "hidden";
       if (node.getAttribute("visibility") !== v) node.setAttribute("visibility", v);
@@ -143,7 +167,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: 
       pegs.forEach((peg, i) => (show(peg.on, i < s.sent), show(peg.off, i >= s.sent)));
       pointer.setAttribute("d", pointerAt(angle.current));
       const total = D.PLANS[m].length;
-      const text = s.done ? `${LABEL[m]} · ${total} query · ${fmt(s.ms)} ms` : `${LABEL[m]} · query ${s.sent}/${total} · ${fmt(s.ms)} ms`;
+      const text = s.done ? `${LABEL[m]} · ${total} ${lang === "id" ? "query" : "queries"} · ${fmt(s.ms)} ms` : `${LABEL[m]} · query ${s.sent}/${total} · ${fmt(s.ms)} ms`;
       if (readout.textContent !== text) readout.textContent = text;
       [...(log.current?.children ?? [])].forEach((li, i) => {
         const st = s.done || i < s.now ? "done" : i === s.now ? "now" : "wait";
@@ -190,21 +214,22 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: 
       io.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [D, still, mode, choose]);
+  }, [D, still, mode, choose, lang]);
 
   const toggle = () => choose(modeRef.current === "nplus1" ? "eager" : "nplus1");
+  const fmt = fmtFor(lang);
 
   return (
     <div className="np" ref={root}>
       <Plate
         fig="Fig B1"
         title="N+1 query"
-        hint="Klik untuk ganti mode"
-        readout={`${LABEL[mode]} · query 1/${D.PLANS[mode].length} · 0,0 ms`}
+        hint={t.hint}
+        readout={`${LABEL[mode]} · query 1/${D.PLANS[mode].length} · ${fmt(0)} ms`}
         keys={[
-          { mark: "lit", label: "Data author: satu kartu per post" },
-          { mark: "raised", label: `Baris post (${D.N} per halaman)` },
-          { mark: "dim", label: "Pin penghitung: naik satu setiap query" },
+          { mark: "lit", label: t.keyLit },
+          { mark: "raised", label: t.keyRaised(D.N) },
+          { mark: "dim", label: t.keyDim },
         ]}
         caption={caption}
       >
@@ -213,7 +238,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: 
           tabIndex={0}
           role="button"
           aria-pressed={mode === "eager"}
-          aria-label="Ganti mode N+1 atau eager loading (Enter, Spasi, atau panah kiri/kanan)"
+          aria-label={t.stage}
           onClick={toggle}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") (e.preventDefault(), toggle());
@@ -221,13 +246,13 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption }: { svg: 
             if (e.key === "ArrowRight") (e.preventDefault(), choose("eager"));
           }}
         >
-          <IsoFigure width={width} height={height} label={`Lemari arsip database di belakang, rel dengan kereta di tengah, dan rak aplikasi berisi ${D.N} slot post di depan. Setiap kali kereta bolak-balik ke lemari, satu query dikirim dan satu pin penghitung naik.`}>
+          <IsoFigure width={width} height={height} label={t.label(D.N)}>
             <g dangerouslySetInnerHTML={{ __html: svg }} />
           </IsoFigure>
         </div>
       </Plate>
 
-      <div className="controls" role="group" aria-label="Mode">
+      <div className="controls" role="group" aria-label={t.mode}>
         <button type="button" className="button" aria-pressed={mode === "nplus1"} onClick={() => choose("nplus1")}>
           N+1 (lazy loading)
         </button>

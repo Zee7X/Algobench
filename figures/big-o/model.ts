@@ -4,11 +4,11 @@
 export const STEPS_PER_SECOND = 1e8;
 
 export const RATES = [
-  { id: "1", label: "O(1)", name: "konstan", steps: (_n: number) => 1 },
-  { id: "log", label: "O(log n)", name: "logaritmik", steps: (n: number) => Math.max(1, Math.ceil(Math.log2(Math.max(n, 1)))) },
-  { id: "n", label: "O(n)", name: "linear", steps: (n: number) => n },
-  { id: "nlog", label: "O(n log n)", name: "n log n", steps: (n: number) => Math.max(1, n * Math.ceil(Math.log2(Math.max(n, 2)))) },
-  { id: "n2", label: "O(n²)", name: "kuadratik", steps: (n: number) => n * n },
+  { id: "1", label: "O(1)", name: { id: "konstan", en: "constant" }, steps: (_n: number) => 1 },
+  { id: "log", label: "O(log n)", name: { id: "logaritmik", en: "logarithmic" }, steps: (n: number) => Math.max(1, Math.ceil(Math.log2(Math.max(n, 1)))) },
+  { id: "n", label: "O(n)", name: { id: "linear", en: "linear" }, steps: (n: number) => n },
+  { id: "nlog", label: "O(n log n)", name: { id: "n log n", en: "n log n" }, steps: (n: number) => Math.max(1, n * Math.ceil(Math.log2(Math.max(n, 2)))) },
+  { id: "n2", label: "O(n²)", name: { id: "kuadratik", en: "quadratic" }, steps: (n: number) => n * n },
 ] as const;
 
 export type RateId = (typeof RATES)[number]["id"];
@@ -22,19 +22,28 @@ export const N_VALUES = (() => {
 
 export const secondsOf = (steps: number) => steps / STEPS_PER_SECOND;
 
-const id = new Intl.NumberFormat("id-ID");
-export const formatCount = (value: number) => id.format(Math.round(value));
+type Lang = "id" | "en";
+const NF = { id: new Intl.NumberFormat("id-ID"), en: new Intl.NumberFormat("en-US") };
+export const formatCount = (value: number, lang: Lang = "id") => NF[lang].format(Math.round(value));
+/** One decimal with the language's separator: 3,4 or 3.4. */
+export const formatOne = (value: number, lang: Lang = "id") => (lang === "id" ? value.toFixed(1).replace(".", ",") : value.toFixed(1));
 
-/** A short human time: "< 1 µs", "12 ms", "3,4 detik", "2,8 jam", "11,6 hari". */
-export function formatTime(seconds: number) {
-  const fixed = (v: number) => (v >= 100 ? id.format(Math.round(v)) : v.toFixed(1).replace(".", ","));
+const UNITS = {
+  id: { s: "detik", min: "menit", h: "jam", d: "hari" },
+  en: { s: "s", min: "min", h: "h", d: "days" },
+};
+
+/** A short human time: "< 1 µs", "12 ms", "3,4 detik" / "3.4 s", "2,8 jam" / "2.8 h". */
+export function formatTime(seconds: number, lang: Lang = "id") {
+  const u = UNITS[lang];
+  const fixed = (v: number) => (v >= 100 ? NF[lang].format(Math.round(v)) : formatOne(v, lang));
   if (seconds < 1e-6) return "< 1 µs";
   if (seconds < 1e-3) return `${fixed(seconds * 1e6)} µs`;
   if (seconds < 1) return `${fixed(seconds * 1e3)} ms`;
-  if (seconds < 60) return `${fixed(seconds)} detik`;
-  if (seconds < 3600) return `${fixed(seconds / 60)} menit`;
-  if (seconds < 86400) return `${fixed(seconds / 3600)} jam`;
-  return `${fixed(seconds / 86400)} hari`;
+  if (seconds < 60) return `${fixed(seconds)} ${u.s}`;
+  if (seconds < 3600) return `${fixed(seconds / 60)} ${u.min}`;
+  if (seconds < 86400) return `${fixed(seconds / 3600)} ${u.h}`;
+  return `${fixed(seconds / 86400)} ${u.d}`;
 }
 
 /** The budget the figure marks: one second of work. */

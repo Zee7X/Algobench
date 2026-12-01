@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { find } from "@/lib/curriculum";
+import { find, href } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
+import { tr, ui, type Lang } from "@/lib/i18n";
 
-export function ContinueLink() {
+export function ContinueLink({ lang }: { lang: Lang }) {
   const { progress } = useProgress();
   const last = progress.last ? find(progress.last) : undefined;
   if (!last) return null;
   return (
-    <p className="continue">
-      Lanjutkan: <Link href={last.href}>{last.topic.title}</Link>
+    <p className="continue mono">
+      {ui(lang).continue}: <Link href={href(lang, last.path)}>{tr(last.topic.title, lang)}</Link>
     </p>
   );
 }

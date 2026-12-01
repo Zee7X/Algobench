@@ -5,12 +5,57 @@ import * as k from "@/components/iso/iso-kit";
 import { Dots, FaceText, IsoFigure, Line, Plate, Solid } from "@/components/iso/react/draw";
 import { useStillness } from "@/components/iso/react/live";
 import { VALUES, binarySteps, linearCompares, worstBinary, type Step } from "./model";
+import type { Lang } from "@/lib/i18n";
+
 
 // Sorted blocks stand on a rail, each as tall as its value. Blocks outside the part of the rail
 // that can still hold the target dim; the probed block in the middle is marked.
 const W = 640;
 const H = 360;
 const N = VALUES.length;
+
+const S = {
+  id: {
+    start: (t: number) => `Cari ${t}. Rentang awal: indeks 0 sampai ${N - 1}.`,
+    found: (i: number, v: number, n: number) => `Indeks ${i} bernilai ${v}: ketemu setelah ${n} perbandingan.`,
+    right: (i: number, v: number, t: number, lo: number, hi: number) => `Tengah indeks ${i} bernilai ${v} < ${t}: buang kiri, rentang jadi ${lo} sampai ${hi}.`,
+    left: (i: number, v: number, t: number, lo: number, hi: number) => `Tengah indeks ${i} bernilai ${v} > ${t}: buang kanan, rentang jadi ${lo} sampai ${hi}.`,
+    missing: (t: number, n: number) => ` Rentang kosong: ${t} tidak ada, diketahui setelah ${n} perbandingan.`,
+    readout: (b: number, l: number) => `binary ${b} langkah · linear ${l} langkah`,
+    title: "Binary search: rel balok",
+    hint: "Pilih target · Langkah",
+    keyMid: "Elemen tengah yang sedang dibandingkan",
+    keyIn: "Elemen dalam rentang pencarian",
+    keyOut: "Elemen yang sudah dibuang",
+    caption: `${N} nilai terurut di atas rel, tiap balok setinggi nilainya. Setiap langkah membandingkan balok tengah dengan target, lalu separuh sisanya dibuang dan meredup. Untuk ${N} elemen paling banyak ${worstBinary(N)} perbandingan; untuk 1 juta elemen, ${worstBinary(1e6)}.`,
+    label: `Rel dengan ${N} balok terurut setinggi nilainya. Balok di luar rentang pencarian meredup; balok tengah yang sedang dibandingkan ditandai.`,
+    pick: "Pilih target",
+    absent: " (tidak ada)",
+    step: "Langkah",
+    toEnd: "Sampai selesai",
+    reset: "Ulang",
+  },
+  en: {
+    start: (t: number) => `Find ${t}. Starting range: index 0 to ${N - 1}.`,
+    found: (i: number, v: number, n: number) => `Index ${i} holds ${v}: found after ${n} comparison${n === 1 ? "" : "s"}.`,
+    right: (i: number, v: number, t: number, lo: number, hi: number) => `Middle index ${i} holds ${v} < ${t}: drop the left half, range is now ${lo} to ${hi}.`,
+    left: (i: number, v: number, t: number, lo: number, hi: number) => `Middle index ${i} holds ${v} > ${t}: drop the right half, range is now ${lo} to ${hi}.`,
+    missing: (t: number, n: number) => ` The range is empty: ${t} is not there, known after ${n} comparisons.`,
+    readout: (b: number, l: number) => `binary ${b} steps · linear ${l} steps`,
+    title: "Binary search: block rail",
+    hint: "Pick a target · Step",
+    keyMid: "The middle element being compared",
+    keyIn: "Elements still in the search range",
+    keyOut: "Elements already thrown away",
+    caption: `${N} sorted values on a rail, each block as tall as its value. Every step compares the middle block with the target, then half of what is left is thrown away and dims. ${N} elements need at most ${worstBinary(N)} comparisons; 1 million elements need ${worstBinary(1e6)}.`,
+    label: `A rail with ${N} sorted blocks as tall as their values. Blocks outside the search range dim; the middle block being compared is marked.`,
+    pick: "Pick a target",
+    absent: " (missing)",
+    step: "Step",
+    toEnd: "Run to end",
+    reset: "Reset",
+  },
+} as const;
 const PITCH = 14;
 const BLOCK = { w: 10, d: 16 };
 const XS = VALUES.map((_, i) => (i - (N - 1) / 2) * PITCH);
@@ -59,7 +104,8 @@ const blockSvg = (i: number, state: "in" | "out" | "mid" | "found") => {
   );
 };
 
-export function BinarySearchFigure() {
+export function BinarySearchFigure({ lang }: { lang: Lang }) {
+  const t = S[lang];
   const still = useStillness();
   const [target, setTarget] = React.useState(41);
   const [shown, setShown] = React.useState(0);
@@ -100,30 +146,30 @@ export function BinarySearchFigure() {
     setShown(0);
   };
   const say = !step
-    ? `Cari ${target}. Rentang awal: indeks 0 sampai ${N - 1}.`
+    ? t.start(target)
     : step.verdict === "found"
-      ? `Indeks ${step.mid} bernilai ${step.value}: ketemu setelah ${shown} perbandingan.`
+      ? t.found(step.mid, step.value, shown)
       : step.verdict === "go-right"
-        ? `Tengah indeks ${step.mid} bernilai ${step.value} < ${target}: buang kiri, rentang jadi ${lo} sampai ${hi}.`
-        : `Tengah indeks ${step.mid} bernilai ${step.value} > ${target}: buang kanan, rentang jadi ${lo} sampai ${hi}.`;
+        ? t.right(step.mid, step.value, target, lo, hi)
+        : t.left(step.mid, step.value, target, lo, hi);
   const missing = done && index < 0;
-  const readout = `binary ${shown} langkah · linear ${linearCompares(VALUES, target)} langkah`;
+  const readout = t.readout(shown, linearCompares(VALUES, target));
 
   return (
     <div className="bs">
       <Plate
         fig="Fig 4.1"
-        title="Binary search: rel buku"
-        hint="Pilih target · Langkah"
+        title={t.title}
+        hint={t.hint}
         readout={readout}
         keys={[
-          { mark: "lit", label: "Elemen tengah yang sedang dibandingkan" },
-          { mark: "raised", label: "Elemen dalam rentang pencarian" },
-          { mark: "dim", label: "Elemen yang sudah dibuang" },
+          { mark: "lit", label: t.keyMid },
+          { mark: "raised", label: t.keyIn },
+          { mark: "dim", label: t.keyOut },
         ]}
-        caption={`${N} nilai terurut di atas rel, tiap balok setinggi nilainya. Setiap langkah membandingkan balok tengah dengan target, lalu separuh sisanya dibuang dan meredup. Untuk ${N} elemen paling banyak ${worstBinary(N)} perbandingan; untuk 1 juta elemen, ${worstBinary(1e6)}.`}
+        caption={t.caption}
       >
-        <IsoFigure width={W} height={H} label={`Rel dengan ${N} balok terurut setinggi nilainya. Balok di luar rentang pencarian meredup; balok tengah yang sedang dibandingkan ditandai.`}>
+        <IsoFigure width={W} height={H} label={t.label}>
           <Static />
           {XS.map((_, i) => (
             <g key={`${i}-${stateOf(i)}`} dangerouslySetInnerHTML={{ __html: blockSvg(i, stateOf(i)) }} />
@@ -132,28 +178,28 @@ export function BinarySearchFigure() {
       </Plate>
 
       <div className="hm-panel">
-        <div className="bs-targets" role="group" aria-label="Pilih target">
+        <div className="bs-targets" role="group" aria-label={t.pick}>
           {[...VALUES, 50].map((v) => (
             <button key={v} type="button" className="button" aria-pressed={v === target} onClick={() => choose(v)}>
               {v}
-              {VALUES.includes(v) ? "" : " (tidak ada)"}
+              {VALUES.includes(v) ? "" : t.absent}
             </button>
           ))}
         </div>
         <div className="controls">
           <button type="button" className="button" disabled={done} onClick={touch(() => setShown((s) => s + 1))}>
-            Langkah
+            {t.step}
           </button>
           <button type="button" className="button" disabled={done} onClick={touch(() => setShown(steps.length))}>
-            Sampai selesai
+            {t.toEnd}
           </button>
           <button type="button" className="button" onClick={touch(() => setShown(0))}>
-            Ulang
+            {t.reset}
           </button>
         </div>
         <p className="hm-message" role="status">
           {say}
-          {missing ? ` Rentang kosong: ${target} tidak ada, diketahui setelah ${steps.length} perbandingan.` : ""}
+          {missing ? t.missing(target, steps.length) : ""}
         </p>
       </div>
     </div>
