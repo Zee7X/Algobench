@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Track } from "@/lib/curriculum";
-import { ALL, href } from "@/lib/curriculum";
+import { ALL, href, numberOf } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 import { tr, ui, type Lang } from "@/lib/i18n";
 
@@ -28,7 +28,10 @@ export function TopicList({ track, ready, lang }: { track: Track; ready: string[
               const isReady = ready.includes(topic.id);
               return (
                 <li key={topic.id} data-status={status ?? "new"} data-ready={isReady ? "" : undefined}>
-                  <Link href={href(lang, entry.path)}>{tr(topic.title, lang)}</Link>
+                  <Link href={href(lang, entry.path)}>
+                    <span className="topic-no mono">{numberOf(entry)}</span>
+                    {tr(topic.title, lang)}
+                  </Link>
                   <span className="badge mono">{status === "done" ? t.done : isReady ? "" : t.soon}</span>
                 </li>
               );

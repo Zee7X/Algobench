@@ -10,6 +10,8 @@ export interface BoardCamera {
   height: number;
   azimuth?: number;
   elevation?: number;
+  /** Multiplies every text size on the board; 1 keeps the original look. */
+  text?: number;
 }
 
 const PLATE_PAD = 14;
@@ -37,24 +39,24 @@ function plateSvg(plate: { x: number; y: number; w: number; d: number; r: number
   return out.join("");
 }
 
-function blockSvg(b: Block, P: k.Projection) {
+function blockSvg(b: Block, P: k.Projection, ts = 1) {
   const w = b.w ?? 12, d = b.d ?? 12, h = b.h ?? 10, z = b.z ?? 0;
   const plan = { x: b.x - w / 2, y: b.y - d / 2, w, d, r: Math.min(1.2, w / 8) };
   const state = b.state ?? "idle";
   const parts = [k.solidSvg(k.slabOf(plan, z, h, P, 2, 0.4), { tone: state === "ghost" ? "lo" : "hi", crease: "lo", lit: state === "active" })];
   if (b.label) {
-    const size = Math.min(h * 0.55, (w * 1.5) / Math.max(1, b.label.length), 7);
+    const size = Math.min(h * 0.55 * ts, (w * 1.5 * ts) / Math.max(1, b.label.length), 7 * ts, ts > 1 ? h * 0.8 : Infinity);
     parts.push(k.faceTextSvg(k.sideMatrix([b.x, b.y + d / 2], z + h / 2 + size * 0.36, P, "left"), b.label, { size, tone: state === "out" ? "lo" : "hi", anchor: "middle" }));
   }
   return `<g class="bd-block" data-state="${state}">${parts.join("")}</g>`;
 }
 
-export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: number; w: number; d: number; r: number }) {
+export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: number; w: number; d: number; r: number }, ts = 1) {
   const out = [plateSvg(plate, P)];
   // Floor text first, then links, then blocks: a block hides the ends of the lines under it.
   for (const b of scene.blocks)
-    if (b.sub) out.push(k.faceTextSvg(k.topMatrix([b.x, b.y + (b.d ?? 12) / 2 + 6], 0, P, "x"), b.sub, { size: 3.6, tone: b.state === "out" ? "lo" : "mid", anchor: "middle" }));
-  for (const n of scene.notes ?? []) out.push(k.faceTextSvg(k.topMatrix([n.x, n.y], 0, P, "x"), n.text, { size: 3.8, tone: n.tone ?? "mid", anchor: "middle" }));
+    if (b.sub) out.push(k.faceTextSvg(k.topMatrix([b.x, b.y + (b.d ?? 12) / 2 + 6], 0, P, "x"), b.sub, { size: 3.6 * ts, tone: b.state === "out" ? "lo" : "mid", anchor: "middle" }));
+  for (const n of scene.notes ?? []) out.push(k.faceTextSvg(k.topMatrix([n.x, n.y], 0, P, "x"), n.text, { size: 3.8 * ts, tone: n.tone ?? "mid", anchor: "middle" }));
   for (const l of scene.links ?? []) {
     const [x0, y0] = l.from;
     let [x1, y1] = l.to;
@@ -68,16 +70,17 @@ export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: n
       dot = k.dotsSvg([k.iso([x1, y1, 0.05], P)], { size: 1.6, tone: "hi" });
     }
     out.push(`<g class="bd-link" data-state="${state}">${k.lineSvg(k.lineOnTop([x0, y0], [x1, y1], 0.05, P), { tone: state === "active" ? "hi" : state === "out" ? "faint" : "mid" })}${dot}</g>`);
-    if (l.label) out.push(k.faceTextSvg(k.topMatrix([(x0 + x1) / 2, (y0 + y1) / 2 + 4], 0.05, P, "x"), l.label, { size: 3.6, tone: state === "active" ? "hi" : "mid", anchor: "middle" }));
+    if (l.label) out.push(k.faceTextSvg(k.topMatrix([(x0 + x1) / 2, (y0 + y1) / 2 + 4], 0.05, P, "x"), l.label, { size: 3.6 * ts, tone: state === "active" ? "hi" : "mid", anchor: "middle" }));
   }
   const order = [...scene.blocks].sort((a, b) => k.depthOf([a.x, a.y, a.z ?? 0], P) - k.depthOf([b.x, b.y, b.z ?? 0], P));
-  for (const b of order) out.push(blockSvg(b, P));
+  for (const b of order) out.push(blockSvg(b, P, ts));
   return out.join("");
 }
 
 export function Board({ scene, bounds, camera, label }: { scene: Scene; bounds: Bounds; camera: BoardCamera; label: string }) {
   const { P, plate } = useProjection(bounds, camera);
-  const svg = React.useMemo(() => sceneSvg(scene, P, plate), [scene, P, plate]);
+  const ts = camera.text ?? 1;
+  const svg = React.useMemo(() => sceneSvg(scene, P, plate, ts), [scene, P, plate, ts]);
   return (
     <IsoFigure width={camera.width} height={camera.height} label={label}>
       <g dangerouslySetInnerHTML={{ __html: svg }} />

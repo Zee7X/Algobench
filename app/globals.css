@@ -428,3 +428,25 @@ input:focus { border-color: var(--soft); outline: none; }
 .lesson .iso-figure .iso-svg { max-height: min(48vh, 520px); }
 @media (max-height: 760px) and (min-width: 561px) { .lesson .iso-plate { padding-top: 40px; padding-bottom: 40px; } .lesson .iso-figure { margin: 20px 0 24px; } }
 .plate-panel { margin: 14px 0 0; padding: 16px 0 0; background: none; border: 0; border-top: 1px solid var(--line); }
+
+/* Plain-language helpers for figures: a "watch" line and a colour legend. */
+.sp-watch { margin: 0 0 12px; font-size: 17px; line-height: 1.5; color: var(--text); max-width: 70ch; }
+.sp-watch strong { color: var(--accent); font-weight: 600; }
+.sp-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--text); }
+.sp-legend li { display: flex; align-items: center; gap: 8px; }
+.sp-chip { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--soft); background: var(--panel); flex: none; }
+.sp-chip[data-state="active"] { background: var(--accent); border-color: var(--accent); }
+.sp-chip[data-state="compare"] { background: color-mix(in srgb, var(--accent) 35%, var(--panel)); border-color: var(--accent); }
+.sp-chip[data-state="mark"] { background: var(--panel); border: 2px solid var(--accent); }
+.sp-chip[data-state="done"] { background: var(--ok); border-color: var(--ok); }
+.sp-chip[data-state="out"] { opacity: .35; }
+.sp-chip[data-state="ghost"] { background: transparent; border-style: dashed; }
+
+/* Topic numbers: one source (the curriculum), shown the same way everywhere. */
+.topics li a { display: inline-flex; align-items: baseline; gap: 0; }
+.topics li[data-ready] a::before { display: none; }
+.topic-no { display: inline-block; min-width: 3.6em; font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.topic-num { margin: 0 0 6px; }
+.topic-ref { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.topic-ref-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-count { font-variant-numeric: tabular-nums; }

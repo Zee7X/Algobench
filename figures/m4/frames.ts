@@ -4,6 +4,7 @@ import type { Block, BlockState, Frame } from "@/components/board/types";
 import type { Lang } from "@/lib/i18n";
 
 const L = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
+const note = (x: number, y: number, text: string, tone: "hi" | "mid" | "lo" = "mid") => ({ x, y, text, tone });
 
 /** Bar height for a value, so a sorted row looks like a staircase. */
 const bar = (v: number) => 4 + v * 2;
@@ -145,60 +146,56 @@ export function simpleSortFrames(values: number[], kind: SimpleSort, lang: Lang)
 }
 
 // ---------------------------------------------------------------------------
-// 4.4 Merge sort: split into halves, then merge sorted halves back together.
-// The top row is the list; the row in front is the merge buffer being filled.
+// 4.4 Merge sort, told as sorting a pile of exam papers by score.
+// Groups are drawn apart, so splitting and merging can be seen, not just read.
 
 export function mergeSortFrames(values: number[], lang: Lang): Frame[] {
   const t = L(lang);
-  const a = [...values];
-  const n = a.length;
+  const n = values.length;
+  const P = 17, GAP = 10;
   const frames: Frame[] = [];
-  let cmp = 0;
-  const sorted = new Set<string>();
-  const ro = () => t(`${cmp} perbandingan`, `${cmp} comparisons`);
-  const scene = (state: (i: number) => BlockState, buffer: number[] = [], bufFrom = 0, ptr?: Record<string, number | undefined>): Frame["scene"] => {
-    const blocks: Block[] = row(bars(a, state));
-    const start = (-(n - 1) * 16) / 2;
-    buffer.forEach((v, k) => blocks.push({ id: `b${k}`, x: start + (bufFrom + k) * 16, y: 30, w: 12, d: 12, h: bar(v), label: String(v), state: "active" }));
-    const notes = buffer.length ? [{ x: start - 18, y: 30, text: t("hasil", "merged"), tone: "mid" as const }] : undefined;
-    const p = ptr ? Object.entries(ptr).filter(([, v]) => v !== undefined).map(([name, i]) => ({ id: `p-${name}`, x: start + (i as number) * 16, y: 18, w: 10, d: 5, h: 3, label: name, state: "compare" as BlockState })) : [];
-    return { blocks: [...blocks, ...p], notes };
+  /** Blocks for a list cut into groups of `size`, with gaps between the groups. */
+  const groups = (a: number[], size: number, state: (i: number) => BlockState, y = 0, prefix = "p"): Block[] => {
+    const count = Math.ceil(a.length / size);
+    const width = (a.length - 1) * P + (count - 1) * GAP;
+    return a.map((v, i) => ({ id: `${prefix}${v}`, x: -width / 2 + i * P + Math.floor(i / size) * GAP, y, w: 14, d: 12, h: 4 + v * 0.12, label: String(v), state: state(i) }));
   };
-  frames.push({ scene: scene(() => "idle"), say: t("Merge sort: bagi daftar jadi dua, urutkan tiap separuh dengan cara yang sama, lalu gabungkan.", "Merge sort: split the list in two, sort each half the same way, then merge them."), readout: ro() });
-
-  const sort = (lo: number, hi: number) => {
-    if (hi - lo <= 1) return;
-    const mid = (lo + hi) >> 1;
-    frames.push({ scene: scene((i) => (i >= lo && i < mid ? "mark" : i >= mid && i < hi ? "compare" : "idle")), say: t(`Bagi posisi ${lo} sampai ${hi - 1} menjadi dua: kiri dan kanan.`, `Split positions ${lo} to ${hi - 1} in two: left and right.`), readout: ro() });
-    sort(lo, mid);
-    sort(mid, hi);
-    const out: number[] = [];
-    let i = lo, j = mid;
-    while (i < mid || j < hi) {
-      let take: "L" | "R";
-      if (i >= mid) take = "R";
-      else if (j >= hi) take = "L";
-      else {
-        cmp++;
-        take = a[i] <= a[j] ? "L" : "R";
-      }
-      const v = take === "L" ? a[i] : a[j];
-      out.push(v);
-      const li = i, rj = j;
-      if (take === "L") i++;
-      else j++;
-      frames.push({
-        scene: scene((k) => (k >= lo && k < hi ? ((take === "L" && k === li) || (take === "R" && k === rj) ? "active" : (k < mid && k < i) || (k >= mid && k < j) ? "out" : k < mid ? "mark" : "compare") : "idle"), out, lo, { L: li < mid ? li : undefined, R: rj < hi ? rj : undefined }),
-        say: li >= mid || rj >= hi ? t(`Sisi lain sudah habis: ambil ${v} begitu saja.`, `The other side is empty: just take ${v}.`) : t(`Bandingkan kepala kiri (${a[li]}) dan kanan (${a[rj]}): ambil yang lebih kecil, ${v}.`, `Compare the left head (${a[li]}) and the right head (${a[rj]}): take the smaller, ${v}.`),
-        readout: ro(),
-      });
+  const say = (id: string, en: string) => t(id, en);
+  frames.push({ scene: { blocks: groups(values, n, () => "idle") }, say: say(`${n} kertas ujian dengan nilai acak. Tujuannya: urutkan dari nilai terkecil ke terbesar.`, `${n} exam papers with scores in no order. The goal: sort them from lowest to highest.`), readout: say("mulai", "start") });
+  for (let size = n / 2; size >= 1; size /= 2)
+    frames.push({ scene: { blocks: groups(values, size, () => "idle") }, say: size === n / 2 ? say("Bagi tumpukan menjadi dua sama banyak. Belum ada yang diurutkan; kita hanya memecah pekerjaan besar menjadi kecil-kecil.", "Split the pile into two equal halves. Nothing is sorted yet; we're only breaking a big job into small ones.") : size === 1 ? say("Terus dibagi sampai setiap kertas sendirian. Satu kertas sendirian sudah pasti urut, jadi pekerjaan membagi selesai.", "Keep splitting until every paper is on its own. A single paper is already in order, so the splitting is done.") : say(`Bagi lagi setiap tumpukan menjadi dua. Sekarang ada ${n / size} tumpukan berisi ${size} kertas.`, `Split every pile in two again. Now there are ${n / size} piles of ${size} papers.`), readout: say(`${n / size} tumpukan`, `${n / size} piles`) });
+  // merge level by level; the last merge is shown paper by paper
+  let a = [...values];
+  for (let size = 1; size < n; size *= 2) {
+    const next: number[] = [];
+    for (let s0 = 0; s0 < n; s0 += size * 2) next.push(...a.slice(s0, s0 + size * 2).sort((x, y) => x - y));
+    if (size * 2 < n) {
+      a = next;
+      frames.push({ scene: { blocks: groups(a, size * 2, () => "done") }, say: size === 1 ? say("Gabungkan berpasangan. Dari setiap pasangan, yang nilainya lebih kecil ditaruh di depan. Setiap tumpukan kecil sekarang urut.", "Merge them in pairs. In each pair, the lower score goes first. Every small pile is now in order.") : say(`Gabungkan lagi, dua tumpukan menjadi satu. Caranya sama: bandingkan kertas paling depan dari kedua tumpukan, ambil yang lebih kecil. Sekarang ada ${n / (size * 2)} tumpukan urut berisi ${size * 2}.`, `Merge again, two piles into one. Same method: compare the front papers of both piles, take the lower one. Now there are ${n / (size * 2)} sorted piles of ${size * 2}.`), readout: say(`${n / (size * 2)} tumpukan urut`, `${n / (size * 2)} sorted piles`) });
+      continue;
     }
-    for (let k = 0; k < out.length; k++) a[lo + k] = out[k];
-    sorted.add(`${lo}-${hi}`);
-    frames.push({ scene: scene((k) => (k >= lo && k < hi ? "done" : "idle")), say: t(`Posisi ${lo} sampai ${hi - 1} sekarang terurut.`, `Positions ${lo} to ${hi - 1} are now sorted.`), readout: ro() });
-  };
-  sort(0, n);
-  frames.push({ scene: scene(() => "done"), say: t(`Selesai: ${cmp} perbandingan. Daftar dibagi log₂(${n}) = ${Math.log2(n).toFixed(0)} kali, dan setiap tingkat menggabungkan ${n} angka: O(n log n).`, `Done: ${cmp} comparisons. The list was halved log₂(${n}) = ${Math.log2(n).toFixed(0)} times, and every level merges ${n} numbers: O(n log n).`), readout: ro() });
+    // final merge, step by step
+    const left = a.slice(0, size), right = a.slice(size);
+    const out: number[] = [];
+    let i = 0, j = 0;
+    const scene = (pick?: "L" | "R"): Frame["scene"] => {
+      const restL = left.slice(i), restR = right.slice(j);
+      const top = groups([...restL, ...restR], restL.length || restR.length || 1, (k) => (k === 0 && pick === "L") || (k === restL.length && pick === "R") ? "active" : k === 0 || k === restL.length ? "compare" : "idle");
+      const bottom = groups(out, n, () => "done", 34, "o");
+      return { blocks: [...top, ...bottom], notes: [note(-((n - 1) * P) / 2 - 22, 34, t("hasil", "result"))] };
+    };
+    frames.push({ scene: scene(), say: say("Tinggal dua tumpukan, masing-masing sudah urut. Kertas paling depan dari setiap tumpukan pasti yang terkecil di tumpukannya, jadi cukup bandingkan dua kertas itu.", "Two piles left, each already in order. The front paper of each pile is the lowest in its pile, so comparing just those two is enough."), readout: say("0 dari 8 di hasil", "0 of 8 in the result") });
+    while (i < left.length || j < right.length) {
+      const takeL = j >= right.length || (i < left.length && left[i] <= right[j]);
+      const v = takeL ? left[i] : right[j];
+      const other = takeL ? right[j] : left[i];
+      frames.push({ scene: scene(takeL ? "L" : "R"), say: other === undefined ? say(`Satu tumpukan sudah habis. Sisanya (${v}) langsung dipindah.`, `One pile is empty. The rest (${v}) just moves across.`) : say(`${v} lawan ${other}: ${v} lebih kecil, pindahkan ke hasil.`, `${v} against ${other}: ${v} is lower, move it to the result.`), readout: say(`${out.length + 1} dari ${n} di hasil`, `${out.length + 1} of ${n} in the result`) });
+      out.push(v);
+      if (takeL) i++;
+      else j++;
+    }
+    frames.push({ scene: { blocks: groups(out, n, () => "done", 34, "o"), notes: [note(-((n - 1) * P) / 2 - 22, 34, t("hasil", "result"))] }, say: say("Semua kertas urut. Kuncinya: menggabungkan dua tumpukan yang sudah urut itu mudah, cukup lihat dua kertas paling depan. Merge sort membagi masalah sampai tinggal bagian yang mudah itu.", "Every paper is in order. The trick: merging two sorted piles is easy, you only look at the two front papers. Merge sort splits the problem until only that easy part is left."), readout: say("selesai", "done") });
+  }
   return frames;
 }
 

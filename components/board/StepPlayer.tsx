@@ -4,7 +4,7 @@ import * as React from "react";
 import { Plate } from "@/components/iso/react/draw";
 import type { KeyMark } from "@/components/iso/iso-kit";
 import { Board, type BoardCamera } from "./Board";
-import { boundsOf, type Frame } from "./types";
+import { boundsOf, type BlockState, type Frame } from "./types";
 import type { Lang } from "@/lib/i18n";
 
 const S = {
@@ -12,7 +12,7 @@ const S = {
   en: { reset: "Reset", back: "Back", step: "Step", play: "Play", pause: "Pause", replay: "Replay", of: "of", hint: "Step / back · left/right arrows" },
 } as const;
 
-const STEP_MS = 1100;
+const STEP_MS = 1800;
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export interface StepPlayerProps {
@@ -26,12 +26,16 @@ export interface StepPlayerProps {
   camera?: Partial<BoardCamera>;
   /** Inputs that change the frames (target value, array, …), shown under the controls. */
   children?: React.ReactNode;
+  /** One plain sentence above the figure: what to look at. */
+  watch?: string;
+  /** What each colour means in this figure, in everyday words. */
+  legend?: Array<{ state: BlockState; label: string }>;
 }
 
 // Shows one frame at a time. The first time the figure scrolls into view it plays through once
 // and stops on the last frame; it never loops. Picking an option plays that option once.
 // Step, Back, Reset and the arrow keys stop playback. Reduced-motion users get no autoplay.
-export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children }: StepPlayerProps) {
+export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children, watch, legend }: StepPlayerProps) {
   const t = S[lang];
   const [i, setI] = React.useState(0);
   const [playing, setPlaying] = React.useState(false);
@@ -93,6 +97,11 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
 
   return (
     <div className="sp" ref={root} onPointerDownCapture={() => (touched.current = true)}>
+      {watch ? (
+        <p className="sp-watch">
+          <strong>{lang === "id" ? "Perhatikan" : "Watch"}:</strong> {watch}
+        </p>
+      ) : null}
       <Plate fig={fig} title={title} hint={t.hint} readout={frame.readout ?? `${i + 1} ${t.of} ${frames.length}`} keys={keys} caption={caption}>
         <div
           tabIndex={0}
@@ -108,6 +117,16 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
         >
           <Board scene={frame.scene} bounds={bounds} camera={cam} label={label} />
         </div>
+        {legend?.length ? (
+          <ul className="sp-legend" aria-label={lang === "id" ? "Arti warna" : "What the colours mean"}>
+            {legend.map((l) => (
+              <li key={l.state}>
+                <span className="sp-chip" data-state={l.state} aria-hidden="true" />
+                {l.label}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="sp-bar">
           <div className="controls">
             <button type="button" className="button btn-primary sp-play" onClick={toggle}>
@@ -122,9 +141,7 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
             <button type="button" className="button" onClick={() => go(0)} disabled={i === 0}>
               {t.reset}
             </button>
-            <span className="muted sp-count">
-              {i + 1} / {frames.length}
-            </span>
+            <span className="muted sp-count">{lang === "id" ? `Langkah ${i + 1} dari ${frames.length}` : `Step ${i + 1} of ${frames.length}`}</span>
           </div>
           <div className="sp-progress" aria-hidden="true">
             <span style={{ width: `${frames.length > 1 ? (i / last) * 100 : 100}%` }} />

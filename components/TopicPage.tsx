@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Located } from "@/lib/curriculum";
-import { href, neighbours, requiresOf, usedBy } from "@/lib/curriculum";
+import { href, neighbours, numberOf, requiresOf, usedBy } from "@/lib/curriculum";
+import { FigureNumberProvider } from "@/components/lesson/FigureNumber";
 import { TopicProgress } from "@/components/TopicProgress";
 import { LESSONS } from "@/content";
 import { tr, ui, type Lang } from "@/lib/i18n";
@@ -19,6 +20,9 @@ export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
             <Link href={href(lang, `/${entry.track.id}/`)}>{tr(entry.track.title, lang)}</Link>
             {entry.track.id === "dsa" ? ` / ${t.module} ${entry.module.number}: ${tr(entry.module.title, lang)}` : null}
           </p>
+          <p className="tag topic-num">
+            {t.topic} {numberOf(entry)}
+          </p>
           <h1 className="display-xl">{tr(entry.topic.title, lang)}</h1>
           {lesson ? (
             <>
@@ -34,7 +38,9 @@ export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
       <section className="band band-alt">
         <div className="wrap lesson">
           {lesson ? (
-            <lesson.Body lang={lang} />
+            <FigureNumberProvider label={`${t.figure} ${numberOf(entry)}`}>
+              <lesson.Body lang={lang} />
+            </FigureNumberProvider>
           ) : (
             <div className="placeholder">
               <p>{t.placeholder}</p>

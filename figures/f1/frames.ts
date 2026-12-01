@@ -211,53 +211,67 @@ export function renderFrames(memo: boolean, lang: Lang): Frame[] {
 }
 
 // ---------------------------------------------------------------------------
-// F5 Debounce and throttle: seven keystrokes, and how many search requests each approach sends.
+// F5 Debounce and throttle, told as someone typing "sweater" into a shop's search box.
+// Back row: each letter as it's typed. Front row: each time the site asks the server for results.
 
 export const KEYS_AT = [0, 1, 2, 3, 7, 8, 14];
+const WORD = "sweater";
 const END = 18;
 
 export function rateLimitFrames(mode: "raw" | "debounce" | "throttle", lang: Lang): Frame[] {
   const t = L(lang);
-  const X = (u: number) => (u - END / 2) * 7;
+  const K = 11;
+  const X = (u: number) => (u - END / 2) * K;
   const frames: Frame[] = [];
-  const fired: number[] = [];
+  const fired: Array<{ at: number; text: string }> = [];
   const WAIT = 3, GAP = 4;
   let pending: number | null = null;
   let lastFire = -Infinity;
+  const typedAt = (u: number) => WORD.slice(0, KEYS_AT.filter((k) => k <= u).length);
   const scene = (now: number): Frame["scene"] => {
-    const blocks: Block[] = KEYS_AT.filter((k) => k <= now).map((k, i): Block => ({ id: `k${i}`, x: X(k), y: -10, w: 5, d: 8, h: 5, label: "", state: k === now ? "active" : "idle" }));
-    fired.forEach((f, i) => blocks.push({ id: `f${i}`, x: X(f), y: 16, w: 6, d: 8, h: 8, label: "", state: f === now ? "active" : "done" }));
-    blocks.push({ id: "now", x: X(now), y: 3, w: 1, d: 30, h: 0.5, label: "", state: "ghost" });
-    if (mode === "debounce" && pending !== null) blocks.push({ id: "timer", x: X(pending), y: 16, w: 5, d: 8, h: 2, label: "", state: "mark" });
-    return { blocks, notes: [note(X(0) - 18, -10, t("ketikan", "keys")), note(X(0) - 18, 16, "request"), ...[0, 5, 10, 15].map((u) => note(X(u), 28, `${u * 100}ms`, "lo"))] };
+    const blocks: Block[] = KEYS_AT.filter((k) => k <= now).map((k, i): Block => ({ id: `k${i}`, x: X(k), y: -12, w: 9, d: 9, h: 7, label: WORD[i], state: k === now ? "active" : "idle" }));
+    fired.forEach((f, i) => blocks.push({ id: `f${i}`, x: X(f.at), y: 16, w: 10, d: 10, h: 9, label: String(i + 1), state: f.at === now ? "active" : "done" }));
+    if (mode === "debounce" && pending !== null) blocks.push({ id: "timer", x: X(pending), y: 16, w: 10, d: 10, h: 2, label: "", state: "ghost" });
+    const ticks = [0, 5, 10, 15].map((u) => note(X(u), 30, t(`${u / 10} detik`, `${u / 10} s`), "lo"));
+    return { blocks, notes: [note(X(0) - 26, -12, t("huruf", "letters")), note(X(0) - 26, 16, t("tanya server", "asks server")), ...ticks] };
   };
-  const ro = () => t(`${fired.length} request`, `${fired.length} request${fired.length === 1 ? "" : "s"}`);
-  const intro = { raw: t("Pengguna mengetik 'kopi s' dengan beberapa jeda. Tanpa pengaturan, setiap ketikan langsung mengirim request pencarian.", "The user types a search with a few pauses. With no control, every keystroke sends a search request straight away."), debounce: t(`Debounce ${WAIT * 100} ms: setiap ketikan mereset timer. Request baru dikirim setelah pengguna diam ${WAIT * 100} ms.`, `Debounce ${WAIT * 100} ms: every keystroke resets a timer. The request only goes once the user has been quiet for ${WAIT * 100} ms.`), throttle: t(`Throttle ${GAP * 100} ms: paling banyak satu request per ${GAP * 100} ms. Ketikan di antaranya diabaikan.`, `Throttle ${GAP * 100} ms: at most one request per ${GAP * 100} ms. Keystrokes in between are ignored.`) }[mode];
+  const ro = () => t(`server ditanya ${fired.length}×`, `server asked ${fired.length}×`);
+  const intro = {
+    raw: t("Seseorang mengetik \"sweater\" di kotak pencarian toko online, dengan dua kali jeda berpikir. Di versi ini, setiap huruf langsung membuat situs bertanya ke server: \"ada produk apa untuk teks ini?\"", "Someone types \"sweater\" into an online shop's search box, pausing twice to think. In this version, every letter makes the site ask the server straight away: \"what products match this text?\""),
+    debounce: t(`Versi "tunggu jeda": situs menunggu sampai orang itu berhenti mengetik selama ${WAIT / 10} detik, baru bertanya ke server. Setiap huruf baru membuat penantian diulang dari awal. Istilah teknisnya debounce.`, `The "wait for a pause" version: the site waits until the person has stopped typing for ${WAIT / 10} seconds, and only then asks the server. Every new letter restarts the wait. The technical name is debounce.`),
+    throttle: t(`Versi "batasi": situs boleh bertanya ke server paling sering sekali setiap ${GAP / 10} detik. Huruf yang datang di antaranya tidak membuat pertanyaan baru. Istilah teknisnya throttle.`, `The "cap it" version: the site may ask the server at most once every ${GAP / 10} seconds. Letters arriving in between don't trigger a new question. The technical name is throttle.`),
+  }[mode];
   frames.push({ scene: scene(-1), say: intro, readout: ro() });
   for (let now = 0; now <= END; now++) {
     const key = KEYS_AT.includes(now);
-    let say = "";
+    const parts: string[] = [];
     if (mode === "debounce" && pending !== null && now === pending) {
-      fired.push(now);
+      fired.push({ at: now, text: typedAt(now) });
       pending = null;
-      say = t(`${WAIT * 100} ms tanpa ketikan: kirim request dengan teks terakhir.`, `${WAIT * 100} ms without a keystroke: send the request with the latest text.`);
+      parts.push(t(`Sudah ${WAIT / 10} detik tidak ada huruf baru. Sekarang tanya server dengan "${typedAt(now)}".`, `${WAIT / 10} seconds with no new letter. Now ask the server with "${typedAt(now)}".`));
     }
     if (key) {
+      const text = typedAt(now);
+      const ch = text[text.length - 1];
       if (mode === "raw") {
-        fired.push(now);
-        say = t("Ketikan: kirim request.", "Keystroke: send a request.");
+        fired.push({ at: now, text });
+        parts.push(t(`Huruf "${ch}". Tanya server: produk untuk "${text}"?`, `Letter "${ch}". Ask the server: products for "${text}"?`));
       } else if (mode === "debounce") {
         pending = now + WAIT;
-        say = t(`Ketikan: (re)set timer, request dijadwalkan di ${pending * 100} ms.`, `Keystroke: (re)set the timer; the request is scheduled for ${pending * 100} ms.`);
+        parts.push(t(`Huruf "${ch}". Belum bertanya; mulai menunggu lagi dari nol.`, `Letter "${ch}". Don't ask yet; start waiting again from zero.`));
       } else if (now - lastFire >= GAP) {
-        fired.push(now);
+        fired.push({ at: now, text });
         lastFire = now;
-        say = t("Ketikan, dan sudah lewat cukup lama sejak request terakhir: kirim.", "A keystroke, and enough time has passed since the last request: send.");
-      } else say = t(`Ketikan, tapi baru ${(now - lastFire) * 100} ms sejak request terakhir: abaikan.`, `A keystroke, but only ${(now - lastFire) * 100} ms since the last request: ignore it.`);
+        parts.push(t(`Huruf "${ch}", dan sudah cukup lama sejak pertanyaan terakhir. Tanya server dengan "${text}".`, `Letter "${ch}", and it's been long enough since the last question. Ask the server with "${text}".`));
+      } else parts.push(t(`Huruf "${ch}", tapi pertanyaan terakhir baru ${(now - lastFire) / 10} detik lalu. Jangan tanya dulu.`, `Letter "${ch}", but the last question was only ${(now - lastFire) / 10} s ago. Don't ask yet.`));
     }
-    if (say) frames.push({ scene: scene(now), say: `${now * 100} ms: ${say}`, readout: ro() });
+    if (parts.length) frames.push({ scene: scene(now), say: parts.join(" "), readout: ro() });
   }
-  const end = { raw: t(`${fired.length} request untuk ${KEYS_AT.length} ketikan. Server sibuk, dan jawaban bisa datang tidak berurutan: hasil untuk 'ko' bisa tiba setelah hasil 'kopi' dan menimpanya.`, `${fired.length} requests for ${KEYS_AT.length} keystrokes. The server is busy, and replies can arrive out of order: results for 'co' can land after those for 'coffee' and overwrite them.`), debounce: t(`${fired.length} request, masing-masing setelah pengguna berhenti sejenak. Cocok untuk pencarian dan validasi form.`, `${fired.length} requests, each after the user paused. Good for search boxes and form validation.`), throttle: t(`${fired.length} request, tersebar rata selama pengguna aktif. Cocok untuk event yang terus-menerus seperti scroll, resize, dan gerakan mouse.`, `${fired.length} requests, spread evenly while the user is active. Good for continuous events like scroll, resize and mouse moves.`) }[mode];
+  const end = {
+    raw: t(`Server ditanya ${fired.length} kali untuk satu kata, termasuk untuk "s", "sw", dan "swe" yang tidak dibutuhkan siapa pun. Dengan ribuan pengunjung, server sibuk menjawab pertanyaan yang langsung dibuang.`, `The server was asked ${fired.length} times for one word, including for "s", "sw" and "swe" that nobody needed. With thousands of visitors, the server is busy answering questions that are thrown away at once.`),
+    debounce: t(`Server hanya ditanya ${fired.length} kali, setiap kali orang itu berhenti sejenak: ${fired.map((f) => `"${f.text}"`).join(", ")}. Cocok untuk kotak pencarian.`, `The server was asked only ${fired.length} times, each time the person paused: ${fired.map((f) => `"${f.text}"`).join(", ")}. A good fit for search boxes.`),
+    throttle: t(`Server ditanya ${fired.length} kali, dengan jarak yang teratur selama orang itu mengetik: ${fired.map((f) => `"${f.text}"`).join(", ")}. Cocok untuk hal yang terus-menerus, seperti menggulir halaman.`, `The server was asked ${fired.length} times, evenly spaced while the person typed: ${fired.map((f) => `"${f.text}"`).join(", ")}. A good fit for continuous things, like scrolling a page.`),
+  }[mode];
   frames.push({ scene: scene(END), say: end, readout: ro() });
   return frames;
 }

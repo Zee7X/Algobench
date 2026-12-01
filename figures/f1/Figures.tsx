@@ -103,13 +103,20 @@ export function TimingFigure({ lang }: { lang: Lang }) {
     <StepPlayer
       lang={lang}
       fig="Fig F5"
-      title={t("Tujuh ketikan di kotak pencarian", "Seven keystrokes in a search box")}
-      label={t("Garis waktu 0 sampai 1,8 detik. Baris belakang: ketikan pengguna. Baris depan: request pencarian yang dikirim. Balok rendah di depan adalah timer debounce yang sedang menunggu.", "A timeline from 0 to 1.8 seconds. Back row: the user's keystrokes. Front row: search requests sent. A low block in front is a debounce timer still waiting.")}
-      caption={t("Debounce menunggu pengguna berhenti. Throttle membatasi seberapa sering, selama pengguna masih aktif.", "Debounce waits for the user to stop. Throttle caps how often, while the user is still going.")}
+      title={t("Mengetik di kotak pencarian", "Typing in a search box")}
+      watch={t("hitung balok hijau di baris depan. Setiap balok hijau adalah satu kali situs bertanya ke server. Makin sedikit, makin ringan kerja server.", "count the green blocks in the front row. Each one is a time the site asks the server. Fewer means less work for the server.")}
+      label={t("Garis waktu dari kiri ke kanan. Baris belakang: huruf yang diketik, satu balok per huruf. Baris depan: setiap kali situs bertanya ke server, bernomor urut.", "A timeline from left to right. Back row: the letters typed, one block per letter. Front row: each time the site asks the server, numbered in order.")}
+      legend={[
+        { state: "active", label: t("yang terjadi sekarang", "happening now") },
+        { state: "idle", label: t("huruf yang sudah diketik", "letters already typed") },
+        { state: "done", label: t("pertanyaan ke server", "a question to the server") },
+        ...(mode === "debounce" ? [{ state: "ghost" as const, label: t("menunggu jeda", "waiting for a pause") }] : []),
+      ]}
+      caption={t("Situs tidak perlu bertanya ke server untuk setiap huruf. Ia bisa menunggu orang berhenti mengetik, atau membatasi seberapa sering bertanya.", "A site doesn't need to ask the server for every letter. It can wait for the person to stop typing, or cap how often it asks.")}
       frames={frames}
-      camera={{ height: 300 }}
+      camera={{ height: 300, text: 1.5, elevation: 40, azimuth: 90 }}
     >
-      <Toggle value={mode} set={setMode} options={[["raw", t("setiap ketikan", "every keystroke")], ["debounce", "debounce"], ["throttle", "throttle"]]} />
+      <Toggle value={mode} set={setMode} options={[["raw", t("tanya setiap huruf", "ask on every letter")], ["debounce", t("tunggu jeda (debounce)", "wait for a pause (debounce)")], ["throttle", t("batasi (throttle)", "cap it (throttle)")]]} />
     </StepPlayer>
   );
 }

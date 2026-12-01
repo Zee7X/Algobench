@@ -69,6 +69,15 @@ export function boundsOf(frames: Frame[], pad = 0): Bounds {
       y1 = Math.max(y1, b.y + d + (b.sub ? 8 : 0));
       z1 = Math.max(z1, (b.z ?? 0) + (b.h ?? 10));
     }
+  // Floor labels count too, so text at the edge of a figure is never cut off.
+  for (const f of frames)
+    for (const n of f.scene.notes ?? []) {
+      const half = n.text.length * 1.4;
+      x0 = Math.min(x0, n.x - half);
+      x1 = Math.max(x1, n.x + half);
+      y0 = Math.min(y0, n.y - 3);
+      y1 = Math.max(y1, n.y + 3);
+    }
   if (!isFinite(x0)) return { x0: -20, y0: -20, x1: 20, y1: 20, z1: 10 };
   return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad, z1 };
 }

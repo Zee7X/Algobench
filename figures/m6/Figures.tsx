@@ -42,7 +42,7 @@ export function BstFigure({ lang }: { lang: Lang }) {
   const options: Array<[string, number, "search" | "insert"]> = [
     [t("cari 5", "find 5"), 5, "search"],
     [t("cari 11", "find 11"), 11, "search"],
-    [t("sisipkan 11", "insert 11"), 11, "insert"],
+    [t("simpan 11", "store 11"), 11, "insert"],
   ];
   const [o, setO] = React.useState(0);
   const frames = React.useMemo(() => bstFrames(options[o][1], options[o][2], lang), [o, lang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,11 +50,17 @@ export function BstFigure({ lang }: { lang: Lang }) {
     <StepPlayer
       lang={lang}
       fig="Fig 6.2"
-      title={t("Mencari dan menyisipkan di BST", "Searching and inserting in a BST")}
-      label={t("Sebuah binary search tree; akar di belakang. Node yang sedang dibandingkan menyala, dan jalur yang sudah dilewati ditandai.", "A binary search tree; the root at the back. The node being compared lights up, and the path walked so far is marked.")}
-      caption={t("Setiap perbandingan memilih satu sisi dan membuang sisi lainnya, seperti binary search di array urut.", "Every comparison picks one side and drops the other, just like binary search in a sorted array.")}
+      title={t("Mencari dengan belok kiri atau kanan", "Searching by turning left or right")}
+      watch={t("di setiap simpang hanya ada satu pertanyaan, lebih kecil atau lebih besar? Setiap jawaban membuang satu cabang penuh, jadi yang dilihat hanya satu jalur dari atas ke bawah.", "every fork asks just one question: smaller or bigger? Each answer throws away a whole branch, so you only ever look along one path from the top down.")}
+      label={t("Angka-angka tersusun seperti pohon terbalik: puncaknya di belakang, cabangnya menyebar ke depan. Jalur yang menyala adalah jalan yang sudah ditempuh.", "The numbers are arranged like an upside-down tree: the top at the back, branches spreading towards you. The lit path is the way taken so far.")}
+      legend={[
+        { state: "compare", label: t("angka yang sedang dilihat", "the number being looked at") },
+        { state: "mark", label: t("jalan yang sudah dilewati", "the way taken so far") },
+        { state: "done", label: t("ketemu / tempat menyimpan", "found / where it's stored") },
+      ]}
+      caption={t("Ini binary search dalam bentuk pohon, dan pohon ini bisa bertambah tanpa menggeser angka lain.", "This is binary search in tree form, and the tree can grow without moving any other number.")}
       frames={frames}
-      camera={tall}
+      camera={{ height: 420, text: 1.5, azimuth: 90, elevation: 62 }}
     >
       {options.map(([name], i) => (
         <button key={i} type="button" className="button" aria-pressed={i === o} onClick={() => setO(i)}>

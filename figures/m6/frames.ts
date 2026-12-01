@@ -93,35 +93,36 @@ export function bstFrames(target: number, mode: "search" | "insert", lang: Lang)
   const frames: Frame[] = [];
   const path: string[] = [];
   const draw = (r: BNode, cur?: string, found?: string, fresh?: string): Frame["scene"] => {
-    const nodes = layoutBinary(r);
+    const nodes = layoutBinary(r, 20);
     const on = new Set(path);
     return treeScene(nodes, (k) => (k === fresh || k === found ? "done" : k === cur ? "compare" : on.has(k) ? "mark" : "idle"), (k) => (on.has(k) || k === fresh ? "active" : "idle"));
   };
-  frames.push({ scene: draw(root), say: t(`Setiap node: semua yang di kiri lebih kecil, semua yang di kanan lebih besar. ${mode === "search" ? `Cari ${target}.` : `Sisipkan ${target}.`}`, `At every node: everything on the left is smaller, everything on the right is bigger. ${mode === "search" ? `Find ${target}.` : `Insert ${target}.`}`), readout: t("0 perbandingan", "0 comparisons") });
+  const goal = mode === "search" ? t(`Kita mencari angka ${target}.`, `We're looking for the number ${target}.`) : t(`Kita ingin menyimpan angka baru, ${target}, di tempat yang benar.`, `We want to store a new number, ${target}, in the right place.`);
+  frames.push({ scene: draw(root), say: t(`Angka-angka ini disusun dengan satu aturan: di setiap simpang, angka yang lebih kecil ada di cabang kiri, yang lebih besar di cabang kanan. ${goal} Mulai dari puncak.`, `These numbers are arranged by one rule: at every fork, smaller numbers are down the left branch and bigger ones down the right. ${goal} Start at the top.`), readout: t("0 kali melihat", "0 looks") });
   let node: BNode | undefined = root;
   let steps = 0;
   while (node) {
     steps++;
     const k = `v${node.value}`;
     path.push(k);
-    const ro = t(`${steps} perbandingan`, `${steps} comparison${steps === 1 ? "" : "s"}`);
+    const ro = t(`${steps} kali melihat`, `${steps} look${steps === 1 ? "" : "s"}`);
     if (node.value === target && mode === "search") {
-      frames.push({ scene: draw(root, undefined, k), say: t(`Ketemu ${target} setelah ${steps} perbandingan. Tree ini berisi ${BST_VALUES.length} angka, tapi kita hanya melewati satu jalur.`, `Found ${target} after ${steps} comparisons. The tree holds ${BST_VALUES.length} numbers, but we only walked one path.`), readout: ro });
+      frames.push({ scene: draw(root, undefined, k), say: t(`Ketemu ${target}! Hanya ${steps} kali melihat, padahal ada ${BST_VALUES.length} angka. Angka di cabang yang tidak kita masuki tidak pernah perlu dilihat.`, `Found ${target}! Only ${steps} looks, though there are ${BST_VALUES.length} numbers. Numbers down the branches we skipped never had to be looked at.`), readout: ro });
       return frames;
     }
     const goLeft: boolean = target < node.value;
     const next: BNode | undefined = goLeft ? node.left : node.right;
     frames.push({
       scene: draw(root, k),
-      say: goLeft ? t(`${target} < ${node.value}: ke kiri. Seluruh sisi kanan tidak perlu dilihat.`, `${target} < ${node.value}: go left. The whole right side can be skipped.`) : t(`${target} > ${node.value}: ke kanan. Seluruh sisi kiri tidak perlu dilihat.`, `${target} > ${node.value}: go right. The whole left side can be skipped.`),
+      say: goLeft ? t(`Di sini tertulis ${node.value}. ${target} lebih kecil, jadi belok kiri. Seluruh cabang kanan pasti berisi angka yang lebih besar, jadi tidak perlu dilihat.`, `This one says ${node.value}. ${target} is smaller, so turn left. The whole right branch only holds bigger numbers, so skip it.`) : t(`Di sini tertulis ${node.value}. ${target} lebih besar, jadi belok kanan. Seluruh cabang kiri pasti berisi angka yang lebih kecil, jadi tidak perlu dilihat.`, `This one says ${node.value}. ${target} is bigger, so turn right. The whole left branch only holds smaller numbers, so skip it.`),
       readout: ro,
     });
     if (!next) {
       if (mode === "search") {
-        frames.push({ scene: draw(root), say: t(`Tidak ada anak di arah itu: ${target} tidak ada di tree. ${steps} perbandingan.`, `There is no child that way: ${target} isn't in the tree. ${steps} comparisons.`), readout: ro });
+        frames.push({ scene: draw(root), say: t(`Cabang itu kosong. Kalau ${target} ada, ia pasti di sana, jadi sekarang kita yakin ${target} tidak ada. Cukup ${steps} kali melihat untuk memastikannya.`, `That branch is empty. If ${target} existed it would have to be there, so now we know it isn't. Just ${steps} looks to be sure.`), readout: ro });
       } else {
         bstInsert(root, target);
-        frames.push({ scene: draw(root, undefined, undefined, `v${target}`), say: t(`Tempat kosong: pasang ${target} sebagai anak ${goLeft ? "kiri" : "kanan"} ${node.value}. Tidak ada node lain yang dipindah.`, `An empty spot: attach ${target} as ${node.value}'s ${goLeft ? "left" : "right"} child. No other node moves.`), readout: ro });
+        frames.push({ scene: draw(root, undefined, undefined, `v${target}`), say: t(`Cabang itu kosong, jadi ${target} disimpan di situ. Angka lain tidak perlu digeser sama sekali, dan aturannya tetap berlaku.`, `That branch is empty, so ${target} goes there. No other number has to move, and the rule still holds.`), readout: ro });
       }
       return frames;
     }

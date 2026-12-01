@@ -125,6 +125,12 @@ export const href = (lang: Lang, path = "/") => `/${lang}${path}`;
 const BY_ID = new Map(ALL.map((entry) => [entry.topic.id, entry]));
 
 export const find = (id: string) => BY_ID.get(id);
+
+/** A topic's number, worked out from its place in the curriculum: "4.4" for DSA, "B10" or "F5" for case studies. */
+export function numberOf(entry: Located): string {
+  const i = entry.module.topics.indexOf(entry.topic) + 1;
+  return entry.track.id === "dsa" ? `${entry.module.number}.${i}` : `${entry.module.number}${i}`;
+}
 export const trackOf = (id: TrackId) => TRACKS.find((track) => track.id === id)!;
 export const requiresOf = (entry: Located) => (entry.topic.requires ?? []).map(find).filter((x): x is Located => Boolean(x));
 export const usedBy = (entry: Located) => ALL.filter((other) => other.topic.requires?.includes(entry.topic.id));

@@ -72,16 +72,22 @@ export function SimpleSortFigure({ lang }: { lang: Lang }) {
 
 export function MergeSortFigure({ lang }: { lang: Lang }) {
   const t = pick(lang);
-  const frames = React.useMemo(() => mergeSortFrames([6, 3, 8, 1, 7, 2, 5, 4], lang), [lang]);
+  const frames = React.useMemo(() => mergeSortFrames([72, 45, 90, 18, 63, 27, 54, 36], lang), [lang]);
   return (
     <StepPlayer
       lang={lang}
       fig="Fig 4.4"
-      title={t("Merge sort: bagi lalu gabung", "Merge sort: split, then merge")}
-      label={t("Baris belakang adalah daftar. Saat menggabungkan, baris depan terisi satu per satu dengan angka terkecil dari kepala kiri atau kanan.", "The back row is the list. While merging, the front row fills one by one with the smaller of the left or right head.")}
-      caption={t("Menggabungkan dua daftar yang sudah urut itu mudah: cukup bandingkan dua angka terdepan. Merge sort memanfaatkan itu berulang kali.", "Merging two sorted lists is easy: just compare the two front numbers. Merge sort uses that over and over.")}
+      title={t("Mengurutkan kertas ujian", "Sorting exam papers")}
+      watch={t("tumpukan dipecah sampai tiap kertas sendirian, lalu disatukan lagi sambil diurutkan. Saat menyatukan, hanya dua kertas paling depan yang dibandingkan.", "the pile is split until each paper is alone, then put back together in order. When joining, only the two front papers are compared.")}
+      label={t("Balok-balok adalah kertas ujian; angka di depannya adalah nilai, dan makin tinggi baloknya makin besar nilainya. Celah memisahkan tumpukan. Di akhir, baris depan adalah hasil yang sudah urut.", "The blocks are exam papers; the number on each is its score, and taller means higher. Gaps separate the piles. At the end, the front row is the sorted result.")}
+      legend={[
+        { state: "compare", label: t("dua kertas yang sedang dibandingkan", "the two papers being compared") },
+        { state: "active", label: t("yang lebih kecil, dipindah sekarang", "the lower one, moving now") },
+        { state: "done", label: t("sudah urut", "in order") },
+      ]}
+      caption={t("Menggabungkan dua tumpukan yang sudah urut itu mudah. Merge sort memakai trik itu berulang kali.", "Merging two sorted piles is easy. Merge sort uses that trick over and over.")}
       frames={frames}
-      camera={{ height: 380 }}
+      camera={{ height: 400, text: 1.5, azimuth: 90, elevation: 34 }}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { ReviewFigure } from "@/figures/m10/Figures";
 import { Code, Gist, Note } from "@/components/lesson/Code";
 import { Quiz } from "@/components/lesson/Quiz";
+import { TopicRef } from "@/components/lesson/TopicRef";
 import { pick, type Lesson } from "@/content/types";
 import type { Lang } from "@/lib/i18n";
 
@@ -20,20 +21,20 @@ function Body({ lang }: { lang: Lang }) {
       <h2>{t("Daftar periksa review", "The review checklist")}</h2>
       {t(
         <ol>
-          <li><strong>Batas loop</strong>: <code>&lt;</code> atau <code>&lt;=</code>? Elemen pertama dan terakhir ikut diperiksa? (Modul 10.1)</li>
-          <li><strong>Kasus tepi</strong>: kosong, satu, nol, negatif, duplikat, sangat besar. (10.2)</li>
-          <li><strong>Biaya tersembunyi</strong>: <code>includes</code>, <code>indexOf</code>, atau query di dalam loop? (0.5, N+1)</li>
-          <li><strong>Struktur data</strong>: array dipakai untuk pencarian yang seharusnya Set atau Map? (Modul 2)</li>
+          <li><strong>Batas loop</strong>: <code>&lt;</code> atau <code>&lt;=</code>? Elemen pertama dan terakhir ikut diperiksa? Lihat <TopicRef id="dsa/invariant" lang={lang} />.</li>
+          <li><strong>Kasus tepi</strong>: kosong, satu, nol, negatif, duplikat, sangat besar. Lihat <TopicRef id="dsa/kasus-tepi" lang={lang} />.</li>
+          <li><strong>Biaya tersembunyi</strong>: <code>includes</code>, <code>indexOf</code>, atau query di dalam loop? Lihat <TopicRef id="dsa/biaya-tersembunyi" lang={lang} /> dan <TopicRef id="backend/n-plus-one" lang={lang} />.</li>
+          <li><strong>Struktur data</strong>: array dipakai untuk pencarian yang seharusnya Set atau Map? Lihat <TopicRef id="dsa/hash-set" lang={lang} />.</li>
           <li><strong>Asumsi tersembunyi</strong>: kode menganggap data sudah urut, unik, atau tidak null?</li>
-          <li><strong>Angka</strong>: uang dalam float, ID besar sebagai number, pembagian dengan nol? (10.3)</li>
+          <li><strong>Angka</strong>: uang dalam float, ID besar sebagai number, pembagian dengan nol? Lihat <TopicRef id="dsa/floating-point" lang={lang} />.</li>
         </ol>,
         <ol>
-          <li><strong>Loop bounds</strong>: <code>&lt;</code> or <code>&lt;=</code>? Are the first and last elements checked? (Module 10.1)</li>
-          <li><strong>Edge cases</strong>: empty, one, zero, negative, duplicates, very large. (10.2)</li>
-          <li><strong>Hidden costs</strong>: <code>includes</code>, <code>indexOf</code> or a query inside a loop? (0.5, N+1)</li>
-          <li><strong>Data structures</strong>: an array used for lookups that should be a Set or Map? (Module 2)</li>
+          <li><strong>Loop bounds</strong>: <code>&lt;</code> or <code>&lt;=</code>? Are the first and last elements checked? See <TopicRef id="dsa/invariant" lang={lang} />.</li>
+          <li><strong>Edge cases</strong>: empty, one, zero, negative, duplicates, very large. See <TopicRef id="dsa/kasus-tepi" lang={lang} />.</li>
+          <li><strong>Hidden costs</strong>: <code>includes</code>, <code>indexOf</code> or a query inside a loop? See <TopicRef id="dsa/biaya-tersembunyi" lang={lang} /> and <TopicRef id="backend/n-plus-one" lang={lang} />.</li>
+          <li><strong>Data structures</strong>: an array used for lookups that should be a Set or Map? See <TopicRef id="dsa/hash-set" lang={lang} />.</li>
           <li><strong>Hidden assumptions</strong>: does the code assume the data is sorted, unique, or never null?</li>
-          <li><strong>Numbers</strong>: money in floats, big IDs as numbers, division by zero? (10.3)</li>
+          <li><strong>Numbers</strong>: money in floats, big IDs as numbers, division by zero? See <TopicRef id="dsa/floating-point" lang={lang} />.</li>
         </ol>,
       )}
 

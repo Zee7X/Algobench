@@ -1,6 +1,7 @@
 import { AutocompleteFigure } from "@/figures/f2/Figures";
 import { Code, Gist, Note } from "@/components/lesson/Code";
 import { Quiz } from "@/components/lesson/Quiz";
+import { TopicRef } from "@/components/lesson/TopicRef";
 import { pick, type Lesson } from "@/content/types";
 import type { Lang } from "@/lib/i18n";
 
@@ -10,8 +11,8 @@ function Body({ lang }: { lang: Lang }) {
     <>
       <Gist title={t("Intinya", "In short")}>
         {t(
-          <p>Autocomplete menyatukan beberapa topik sebelumnya. <strong>Trie</strong> (Modul 6) menemukan semua kata dengan awalan tertentu dalam langkah sebanyak huruf yang diketik. <strong>Top-K</strong> (Modul 7) memilih beberapa saran terpopuler. <strong>Debounce</strong> (F5) dan pembatalan request menjaga server tidak kebanjiran. Hasilnya terasa instan berapa pun banyaknya data.</p>,
-          <p>Autocomplete brings several earlier topics together. A <strong>trie</strong> (Module 6) finds every word with a given prefix in as many steps as letters typed. <strong>Top-K</strong> (Module 7) picks the few most popular suggestions. <strong>Debounce</strong> (F5) and request cancelling keep the server from being flooded. The result feels instant however much data there is.</p>,
+          <p>Autocomplete menyatukan beberapa topik sebelumnya. <strong>Trie</strong> (Modul 6) menemukan semua kata dengan awalan tertentu dalam langkah sebanyak huruf yang diketik. <strong>Top-K</strong> (Modul 7) memilih beberapa saran terpopuler. <strong>Debounce</strong> (<TopicRef id="frontend/debounce-throttle" lang={lang} />) dan pembatalan request menjaga server tidak kebanjiran. Hasilnya terasa instan berapa pun banyaknya data.</p>,
+          <p>Autocomplete brings several earlier topics together. A <strong>trie</strong> (Module 6) finds every word with a given prefix in as many steps as letters typed. <strong>Top-K</strong> (Module 7) picks the few most popular suggestions. <strong>Debounce</strong> (<TopicRef id="frontend/debounce-throttle" lang={lang} />) and request cancelling keep the server from being flooded. The result feels instant however much data there is.</p>,
         )}
       </Gist>
 
