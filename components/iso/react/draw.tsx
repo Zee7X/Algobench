@@ -1,7 +1,7 @@
 import * as React from "react";
 import { pathOf, type Flat, type KeyMark, type LegendKey, type LineTone, type SolidPaths, type Tone } from "../iso-kit";
 import { Stage } from "./live";
-import { useFigureNumber } from "@/components/lesson/FigureNumber";
+import { useFigureNumber, useLessonLang, usePlain } from "@/components/lesson/FigureNumber";
 
 interface SolidProps {
   paths: SolidPaths;
@@ -164,9 +164,16 @@ interface PlateProps {
 
 export function Plate({ fig, title, hint, readout, keys = [], caption, children }: PlateProps) {
   const numbered = useFigureNumber();
+  const plain = usePlain();
+  const lang = useLessonLang();
   fig = numbered ?? fig;
   return (
     <figure className="iso-figure">
+      {plain?.watch ? (
+        <p className="sp-watch">
+          <strong>{lang === "id" ? "Perhatikan" : "Watch"}:</strong> {plain.watch}
+        </p>
+      ) : null}
       <div className="iso-plate">
         <div className="iso-plate-corners" aria-hidden="true">
           <span className="iso-plate-corner" data-corner="fig">

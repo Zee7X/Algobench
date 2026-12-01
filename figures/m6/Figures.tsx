@@ -51,7 +51,6 @@ export function BstFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig 6.2"
       title={t("Mencari dengan belok kiri atau kanan", "Searching by turning left or right")}
-      watch={t("di setiap simpang hanya ada satu pertanyaan, lebih kecil atau lebih besar? Setiap jawaban membuang satu cabang penuh, jadi yang dilihat hanya satu jalur dari atas ke bawah.", "every fork asks just one question: smaller or bigger? Each answer throws away a whole branch, so you only ever look along one path from the top down.")}
       label={t("Angka-angka tersusun seperti pohon terbalik: puncaknya di belakang, cabangnya menyebar ke depan. Jalur yang menyala adalah jalan yang sudah ditempuh.", "The numbers are arranged like an upside-down tree: the top at the back, branches spreading towards you. The lit path is the way taken so far.")}
       legend={[
         { state: "compare", label: t("angka yang sedang dilihat", "the number being looked at") },

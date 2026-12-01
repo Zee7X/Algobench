@@ -450,3 +450,36 @@ input:focus { border-color: var(--soft); outline: none; }
 .topic-ref { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .topic-ref-num { color: var(--muted); font-variant-numeric: tabular-nums; }
 .sp-count { font-variant-numeric: tabular-nums; }
+
+/* Code folds away: beginners read on, programmers open it. */
+.code-fold { margin: 18px 0; border: 1px solid var(--line); background: var(--panel); }
+.code-fold > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 12px 16px; }
+.code-fold > summary::-webkit-details-marker { display: none; }
+.code-fold > summary::before { content: "+"; font: 600 15px var(--mono-f); color: var(--accent); width: 1ch; }
+.code-fold[open] > summary::before { content: "-"; }
+.code-fold-tag { font: 12px var(--mono-f); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.code-fold-caption { font-size: 15px; color: var(--muted); }
+.code-fold > .code { margin: 0; border: 0; border-top: 1px solid var(--line); }
+.code-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.start-here .cells .muted { font-size: 15px; }
+.start-sub { margin-top: 40px; }
+.start-steps { margin: 14px 0 24px; padding-left: 1.3em; display: grid; gap: 10px; font-size: 17px; max-width: 70ch; }
+.start-steps a { color: var(--text); text-decoration-color: var(--accent); }
+.glossary { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.glossary-row { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 8px 32px; padding: 20px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+.glossary dt { font: 700 18px var(--display-f, inherit); color: var(--text); }
+.glossary dd { margin: 0; font-size: 17px; line-height: 1.6; max-width: 70ch; }
+.glossary dd p { margin: 0 0 6px; }
+.glossary-row:target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+@media (max-width: 640px) { .glossary-row { grid-template-columns: 1fr; } }
+.gist-tech { margin-top: 12px; border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); padding-top: 10px; }
+.gist-tech > summary { cursor: pointer; font: 12px var(--mono-f); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.gist-tech > div { margin-top: 8px; opacity: .92; }
+/* On phones a wide figure would shrink until its labels can't be read: keep a minimum size and let it scroll sideways. */
+@media (max-width: 560px) {
+  .sp-board { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sp-board .iso-svg { min-width: 520px; max-height: none; }
+  .sp-board::after { content: ""; display: block; height: 1px; }
+}
+.sp-swipe { display: none; }
+@media (max-width: 560px) { .sp-swipe { display: block; margin: 6px 0 0; font: 12px var(--mono-f); color: var(--muted); text-align: center; } }

@@ -45,7 +45,7 @@ function blockSvg(b: Block, P: k.Projection, ts = 1) {
   const state = b.state ?? "idle";
   const parts = [k.solidSvg(k.slabOf(plan, z, h, P, 2, 0.4), { tone: state === "ghost" ? "lo" : "hi", crease: "lo", lit: state === "active" })];
   if (b.label) {
-    const size = Math.min(h * 0.55 * ts, (w * 1.5 * ts) / Math.max(1, b.label.length), 7 * ts, ts > 1 ? h * 0.8 : Infinity);
+    const size = Math.min(h * 0.55 * ts, (w * 1.5) / Math.max(1, b.label.length), 7 * ts, ts > 1 ? h * 0.8 : Infinity);
     parts.push(k.faceTextSvg(k.sideMatrix([b.x, b.y + d / 2], z + h / 2 + size * 0.36, P, "left"), b.label, { size, tone: state === "out" ? "lo" : "hi", anchor: "middle" }));
   }
   return `<g class="bd-block" data-state="${state}">${parts.join("")}</g>`;
