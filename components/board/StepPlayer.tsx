@@ -5,6 +5,7 @@ import { Plate } from "@/components/iso/react/draw";
 import type { KeyMark } from "@/components/iso/iso-kit";
 import { Board, type BoardCamera } from "./Board";
 import { boundsOf, type BlockState, type Frame } from "./types";
+import { usePlain } from "@/components/lesson/FigureNumber";
 import type { Lang } from "@/lib/i18n";
 
 const S = {
@@ -13,6 +14,11 @@ const S = {
 } as const;
 
 const STEP_MS = 1800;
+
+const AUTO = {
+  id: { active: "yang bergerak sekarang", compare: "yang sedang diperiksa", mark: "sudah dilewati / ditandai", done: "selesai / hasil", out: "sudah tidak dipakai" },
+  en: { active: "moving now", compare: "being checked", mark: "passed / marked", done: "finished / the result", out: "no longer used" },
+} as const;
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export interface StepPlayerProps {
@@ -37,10 +43,19 @@ export interface StepPlayerProps {
 // Step, Back, Reset and the arrow keys stop playback. Reduced-motion users get no autoplay.
 export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children, watch, legend }: StepPlayerProps) {
   const t = S[lang];
+  const pagePlain = usePlain();
   const [i, setI] = React.useState(0);
   const [playing, setPlaying] = React.useState(false);
   const last = frames.length - 1;
-  const cam: BoardCamera = { width: 640, height: 340, ...camera };
+  const cam: BoardCamera = { width: 640, height: 340, text: 1.3, azimuth: 90, elevation: 50, ...camera };
+  // A legend for every figure: the figure's own words, or plain defaults for the colours it uses.
+  const shown = React.useMemo(() => {
+    if (legend?.length) return legend;
+    const used = new Set<BlockState>();
+    for (const f of frames) for (const b of f.scene.blocks) used.add(b.state ?? "idle");
+    const words = AUTO[lang];
+    return (["active", "compare", "mark", "done", "out"] as const).filter((s) => used.has(s)).map((s) => ({ state: s, label: words[s] }));
+  }, [legend, frames, lang]);
   const bounds = React.useMemo(() => boundsOf(frames), [frames]);
   const root = React.useRef<HTMLDivElement>(null);
   const touched = React.useRef(false);
@@ -97,13 +112,14 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
 
   return (
     <div className="sp" ref={root} onPointerDownCapture={() => (touched.current = true)}>
-      {watch ? (
+      {watch && !pagePlain?.watch ? (
         <p className="sp-watch">
           <strong>{lang === "id" ? "Perhatikan" : "Watch"}:</strong> {watch}
         </p>
       ) : null}
       <Plate fig={fig} title={title} hint={t.hint} readout={frame.readout ?? `${i + 1} ${t.of} ${frames.length}`} keys={keys} caption={caption}>
         <div
+          className="sp-board"
           tabIndex={0}
           role="group"
           aria-label={title}
@@ -117,9 +133,12 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
         >
           <Board scene={frame.scene} bounds={bounds} camera={cam} label={label} />
         </div>
-        {legend?.length ? (
+        <p className="sp-swipe" aria-hidden="true">
+          {lang === "id" ? "Geser gambar ke samping untuk melihat semuanya" : "Swipe the picture sideways to see all of it"}
+        </p>
+        {shown.length ? (
           <ul className="sp-legend" aria-label={lang === "id" ? "Arti warna" : "What the colours mean"}>
-            {legend.map((l) => (
+            {shown.map((l) => (
               <li key={l.state}>
                 <span className="sp-chip" data-state={l.state} aria-hidden="true" />
                 {l.label}

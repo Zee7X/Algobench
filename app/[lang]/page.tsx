@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroFigure } from "@/components/HeroFigure";
 import { ContinueLink } from "@/components/ContinueLink";
+import { StartHere } from "@/components/site/StartHere";
 import { ALL, TRACKS, find, href } from "@/lib/curriculum";
 import { READY } from "@/content";
 import { isLang, tr, ui, type Lang } from "@/lib/i18n";
@@ -39,7 +40,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </h1>
           <p className="lead">{t.heroLead}</p>
           <div className="btn-row">
-            <Link href={href(lang, "/dsa/biaya/big-o/")} className="btn btn-primary">
+            <Link href={href(lang, "/dsa/biaya/algoritma/")} className="btn btn-primary">
               {t.heroPrimary}
             </Link>
             <Link href={href(lang, "/practice/")} className="btn btn-outline">
@@ -82,6 +83,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </span>
         </div>
       </section>
+
+      <StartHere lang={lang} />
 
       <section className="block">
         <h2 className="display-lg">{t.tracksTitle}</h2>

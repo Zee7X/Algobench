@@ -19,6 +19,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Link href={href(lang, "/backend/")}>{t.nav.backend}</Link>
           <Link href={href(lang, "/frontend/")}>{t.nav.frontend}</Link>
           <Link href={href(lang, "/practice/")}>{t.nav.practice}</Link>
+          <Link href={href(lang, "/kamus/")}>{t.nav.glossary}</Link>
           <Link href={href(lang, "/about/")}>{t.nav.about}</Link>
         </nav>
         <p className="footer-credit">

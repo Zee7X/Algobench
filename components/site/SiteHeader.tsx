@@ -23,6 +23,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Link href={href(lang, "/backend/")}>{t.nav.backend}</Link>
           <Link href={href(lang, "/frontend/")}>{t.nav.frontend}</Link>
           <Link href={href(lang, "/practice/")}>{t.nav.practice}</Link>
+          <Link href={href(lang, "/kamus/")}>{t.nav.glossary}</Link>
         </nav>
         <div className="header-tools">
           <LangSwitch lang={lang} />
@@ -36,6 +37,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <Link href={href(lang, "/backend/")}>{t.nav.backend}</Link>
         <Link href={href(lang, "/frontend/")}>{t.nav.frontend}</Link>
         <Link href={href(lang, "/practice/")}>{t.nav.practice}</Link>
+          <Link href={href(lang, "/kamus/")}>{t.nav.glossary}</Link>
       </nav>
     </header>
   );

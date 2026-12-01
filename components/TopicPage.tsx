@@ -2,9 +2,15 @@ import Link from "next/link";
 import type { Located } from "@/lib/curriculum";
 import { href, neighbours, numberOf, requiresOf, usedBy } from "@/lib/curriculum";
 import { FigureNumberProvider } from "@/components/lesson/FigureNumber";
+import { BEGINNER } from "@/content/beginner";
 import { TopicProgress } from "@/components/TopicProgress";
 import { LESSONS } from "@/content";
 import { tr, ui, type Lang } from "@/lib/i18n";
+
+function plainOf(id: string, lang: Lang) {
+  const b = BEGINNER[id];
+  return b ? { watch: tr(b.watch, lang), gist: tr(b.gist, lang) } : undefined;
+}
 
 export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
   const t = ui(lang);
@@ -38,7 +44,7 @@ export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
       <section className="band band-alt">
         <div className="wrap lesson">
           {lesson ? (
-            <FigureNumberProvider label={`${t.figure} ${numberOf(entry)}`}>
+            <FigureNumberProvider label={`${t.figure} ${numberOf(entry)}`} lang={lang} plain={plainOf(entry.topic.id, lang)}>
               <lesson.Body lang={lang} />
             </FigureNumberProvider>
           ) : (

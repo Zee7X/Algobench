@@ -104,7 +104,6 @@ export function TimingFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig F5"
       title={t("Mengetik di kotak pencarian", "Typing in a search box")}
-      watch={t("hitung balok hijau di baris depan. Setiap balok hijau adalah satu kali situs bertanya ke server. Makin sedikit, makin ringan kerja server.", "count the green blocks in the front row. Each one is a time the site asks the server. Fewer means less work for the server.")}
       label={t("Garis waktu dari kiri ke kanan. Baris belakang: huruf yang diketik, satu balok per huruf. Baris depan: setiap kali situs bertanya ke server, bernomor urut.", "A timeline from left to right. Back row: the letters typed, one block per letter. Front row: each time the site asks the server, numbered in order.")}
       legend={[
         { state: "active", label: t("yang terjadi sekarang", "happening now") },

@@ -78,7 +78,6 @@ export function MergeSortFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig 4.4"
       title={t("Mengurutkan kertas ujian", "Sorting exam papers")}
-      watch={t("tumpukan dipecah sampai tiap kertas sendirian, lalu disatukan lagi sambil diurutkan. Saat menyatukan, hanya dua kertas paling depan yang dibandingkan.", "the pile is split until each paper is alone, then put back together in order. When joining, only the two front papers are compared.")}
       label={t("Balok-balok adalah kertas ujian; angka di depannya adalah nilai, dan makin tinggi baloknya makin besar nilainya. Celah memisahkan tumpukan. Di akhir, baris depan adalah hasil yang sudah urut.", "The blocks are exam papers; the number on each is its score, and taller means higher. Gaps separate the piles. At the end, the front row is the sorted result.")}
       legend={[
         { state: "compare", label: t("dua kertas yang sedang dibandingkan", "the two papers being compared") },
