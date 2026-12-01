@@ -14,6 +14,12 @@ import { lesson as array } from "./dsa/array";
 import { lesson as linkedList } from "./dsa/linked-list";
 import { lesson as arrayVsLinkedList } from "./dsa/array-vs-linked-list";
 import { lesson as deque } from "./dsa/deque";
+import { lesson as hashFunction } from "./dsa/hash-function";
+import { lesson as loadFactor } from "./dsa/load-factor";
+import { lesson as hashSet } from "./dsa/hash-set";
+import { lesson as rekursi } from "./dsa/rekursi";
+import { lesson as baseCase } from "./dsa/base-case";
+import { lesson as rekursiVsIterasi } from "./dsa/rekursi-vs-iterasi";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/algoritma": algoritma,
@@ -27,7 +33,13 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/stack": stack,
   "dsa/queue": queue,
   "dsa/deque": deque,
+  "dsa/hash-function": hashFunction,
   "dsa/hash-map": hashMap,
+  "dsa/load-factor": loadFactor,
+  "dsa/hash-set": hashSet,
+  "dsa/rekursi": rekursi,
+  "dsa/base-case": baseCase,
+  "dsa/rekursi-vs-iterasi": rekursiVsIterasi,
   "dsa/binary-search": binarySearch,
   "backend/n-plus-one": nPlusOne,
 };
