@@ -20,6 +20,12 @@ import { lesson as idempotency } from "./backend/idempotency";
 import { lesson as replication } from "./backend/replication";
 import { lesson as sharding } from "./backend/sharding";
 import { lesson as circuitBreaker } from "./backend/circuit-breaker";
+import { lesson as eventLoop } from "./frontend/event-loop";
+import { lesson as eventBubbling } from "./frontend/event-bubbling";
+import { lesson as virtualDom } from "./frontend/virtual-dom";
+import { lesson as reRender } from "./frontend/re-render";
+import { lesson as debounceThrottle } from "./frontend/debounce-throttle";
+import { lesson as virtualization } from "./frontend/virtualization";
 import { lesson as algoritma } from "./dsa/algoritma";
 import { lesson as kasus } from "./dsa/kasus";
 import { lesson as memori } from "./dsa/memori";
@@ -128,6 +134,12 @@ export const LESSONS: Record<string, Lesson> = {
   "backend/replication": replication,
   "backend/sharding": sharding,
   "backend/circuit-breaker": circuitBreaker,
+  "frontend/event-loop": eventLoop,
+  "frontend/event-bubbling": eventBubbling,
+  "frontend/virtual-dom": virtualDom,
+  "frontend/re-render": reRender,
+  "frontend/debounce-throttle": debounceThrottle,
+  "frontend/virtualization": virtualization,
 };
 
 export const READY = Object.keys(LESSONS);
