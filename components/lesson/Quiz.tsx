@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ui, type Lang } from "@/lib/i18n";
 
 export interface Question {
   q: string;
@@ -10,20 +11,21 @@ export interface Question {
   explain: string;
 }
 
-export function Quiz({ questions }: { questions: Question[] }) {
+export function Quiz({ questions, lang }: { questions: Question[]; lang: Lang }) {
+  const t = ui(lang).quiz;
   const [picked, setPicked] = React.useState<Array<number | null>>(() => questions.map(() => null));
   const done = picked.filter((p) => p !== null).length;
   const right = picked.filter((p, i) => p === questions[i].answer).length;
   return (
     <section className="quiz" aria-labelledby="quiz-title">
-      <h2 id="quiz-title">Kuis</h2>
+      <h2 id="quiz-title" className="display-md">{t.title}</h2>
       <ol>
         {questions.map((item, i) => {
           const choice = picked[i];
           return (
             <li key={item.q}>
               <p className="quiz-q">{item.q}</p>
-              <div className="quiz-options" role="group" aria-label={`Pilihan untuk soal ${i + 1}`}>
+              <div className="quiz-options" role="group" aria-label={t.options(i + 1)}>
                 {item.options.map((option, j) => {
                   const state = choice === null ? undefined : j === item.answer ? "right" : j === choice ? "wrong" : undefined;
                   return (
@@ -42,7 +44,7 @@ export function Quiz({ questions }: { questions: Question[] }) {
               </div>
               {choice !== null ? (
                 <p className="quiz-explain" role="status">
-                  <strong>{choice === item.answer ? "Benar." : "Belum tepat."}</strong> {item.explain}
+                  <strong>{choice === item.answer ? t.right : t.wrong}</strong> {item.explain}
                 </p>
               ) : null}
             </li>
@@ -50,10 +52,10 @@ export function Quiz({ questions }: { questions: Question[] }) {
         })}
       </ol>
       <p className="quiz-score">
-        {done === questions.length ? `Skor: ${right} dari ${questions.length}.` : `${done} dari ${questions.length} soal dijawab.`}
+        {done === questions.length ? t.score(right, questions.length) : t.progress(done, questions.length)}
         {done ? (
           <button type="button" className="link-button" onClick={() => setPicked(questions.map(() => null))}>
-            Ulangi
+            {t.retry}
           </button>
         ) : null}
       </p>

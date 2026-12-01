@@ -16,9 +16,9 @@ export function fnv1a(key: string) {
 /** A deliberately poor hash: only the key's length matters, so many keys collide. */
 export const byLength = (key: string) => key.length;
 
-export const HASHES: Record<HashName, { label: string; fn: (key: string) => number; formula: string }> = {
-  baik: { label: "FNV-1a (baik)", fn: fnv1a, formula: "fnv1a(key)" },
-  buruk: { label: "panjang key (buruk)", fn: byLength, formula: "key.length" },
+export const HASHES: Record<HashName, { label: { id: string; en: string }; fn: (key: string) => number; formula: string }> = {
+  baik: { label: { id: "FNV-1a (baik)", en: "FNV-1a (good)" }, fn: fnv1a, formula: "fnv1a(key)" },
+  buruk: { label: { id: "panjang key (buruk)", en: "key length (bad)" }, fn: byLength, formula: "key.length" },
 };
 
 export interface Entry {

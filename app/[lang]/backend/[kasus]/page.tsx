@@ -2,24 +2,28 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ALL } from "@/lib/curriculum";
 import { TopicPage } from "@/components/TopicPage";
+import { LANGS, isLang, tr, type Lang } from "@/lib/i18n";
 
-type Params = { kasus: string };
+type Params = { lang: string; kasus: string };
 
 const entryOf = ({ kasus }: Params) => ALL.find((e) => e.track.id === "backend" && e.topic.slug === kasus);
+const langOf = (p: Params): Lang => (isLang(p.lang) ? p.lang : "id");
 
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
-  return ALL.filter((e) => e.track.id === "backend").map((e) => ({ kasus: e.topic.slug }));
+  return LANGS.flatMap((lang) => ALL.filter((e) => e.track.id === "backend").map((e) => ({ lang, kasus: e.topic.slug })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const entry = entryOf(await params);
-  return { title: entry?.topic.title };
+  const p = await params;
+  const entry = entryOf(p);
+  return { title: entry ? tr(entry.topic.title, langOf(p)) : undefined };
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {
-  const entry = entryOf(await params);
+  const p = await params;
+  const entry = entryOf(p);
   if (!entry) notFound();
-  return <TopicPage entry={entry} />;
+  return <TopicPage entry={entry} lang={langOf(p)} />;
 }

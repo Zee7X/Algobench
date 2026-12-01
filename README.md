@@ -1,6 +1,6 @@
 # Algobench
 
-Belajar struktur data, algoritma, dan studi kasus backend serta frontend lewat mesin interaktif. Gratis dan berbahasa Indonesia.
+Belajar struktur data, algoritma, dan studi kasus backend serta frontend lewat mesin interaktif. Gratis, dalam Bahasa Indonesia dan English.
 
 - Kebutuhan bisnis: [docs/BRD.md](docs/BRD.md)
 - Kebutuhan produk: [docs/PRD.md](docs/PRD.md)
@@ -35,7 +35,9 @@ Topik lain sudah punya halaman dan relasi, tapi masih bertuliskan "sedang disiap
 ## Struktur
 
 ```
-app/              Route: beranda, /dsa, /backend, /frontend, /tentang
+app/[lang]/       Route per bahasa: /id/... dan /en/... (beranda, dsa, backend, frontend, practice, about)
+app/(root)/       "/" mengarahkan ke /id/ atau /en/ sesuai bahasa browser
+lib/i18n.ts       Bahasa yang didukung dan teks antarmuka
 components/       Komponen halaman
 components/iso/   Kit visual Anatomy (MIT, lihat components/iso/LICENSE)
 content/          Materi per topik dan latihan; content/index.ts menandai topik yang siap
@@ -45,7 +47,7 @@ lib/progress.ts   Progres belajar di localStorage
 docs/             BRD dan PRD
 ```
 
-Untuk menambah atau mengubah topik, edit `lib/curriculum.ts`. Halaman, navigasi, dan kotak "Dibangun dari / Dipakai di" dibuat otomatis dari file itu. Untuk mengisi materi sebuah topik, buat `content/<jalur>/<topik>.tsx` dan daftarkan di `content/index.ts`.
+Untuk menambah atau mengubah topik, edit `lib/curriculum.ts`. Halaman, navigasi, dan kotak "Dibangun dari / Dipakai di" dibuat otomatis dari file itu. Untuk mengisi materi sebuah topik, buat `content/<jalur>/<topik>.tsx` dan daftarkan di `content/index.ts`. Setiap materi menerima `lang` dan memakai `pick(lang)` untuk menulis teks dua bahasa; judul di kurikulum ditulis sebagai `{ id, en }`.
 
 `scripts/check.sh <perintah>` menyajikan `out/` di http://localhost:4173 selama perintah berjalan, untuk pengecekan screenshot.
 
