@@ -6,9 +6,17 @@ import { lesson as queue } from "./dsa/queue";
 import { lesson as hashMap } from "./dsa/hash-map";
 import { lesson as binarySearch } from "./dsa/binary-search";
 import { lesson as nPlusOne } from "./backend/n-plus-one";
+import { lesson as algoritma } from "./dsa/algoritma";
+import { lesson as kasus } from "./dsa/kasus";
+import { lesson as memori } from "./dsa/memori";
+import { lesson as biayaTersembunyi } from "./dsa/biaya-tersembunyi";
 
 export const LESSONS: Record<string, Lesson> = {
+  "dsa/algoritma": algoritma,
   "dsa/big-o": bigO,
+  "dsa/kasus": kasus,
+  "dsa/memori": memori,
+  "dsa/biaya-tersembunyi": biayaTersembunyi,
   "dsa/stack": stack,
   "dsa/queue": queue,
   "dsa/hash-map": hashMap,

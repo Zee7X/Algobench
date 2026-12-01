@@ -1,0 +1,74 @@
+// A board is a plate with blocks standing on it and lines drawn on its floor.
+// Arrays, linked lists, trees, graphs and tables are all built from these three things.
+
+export type BlockState = "idle" | "active" | "compare" | "done" | "out" | "mark" | "ghost";
+
+export interface Block {
+  id: string;
+  /** Floor position of the block's centre. */
+  x: number;
+  y: number;
+  w?: number;
+  d?: number;
+  /** Height above the floor; defaults to 10. */
+  h?: number;
+  /** Raised off the floor, for things that sit on top of other things. */
+  z?: number;
+  /** Text on the block's front face. */
+  label?: string;
+  /** Small text on the floor in front of the block (an index, a name). */
+  sub?: string;
+  state?: BlockState;
+}
+
+export interface Link {
+  from: [number, number];
+  to: [number, number];
+  /** Draws an arrowhead dot next to the target block. */
+  directed?: boolean;
+  /** Half-size of the target block, so the dot lands just outside it. */
+  gap?: number;
+  state?: "idle" | "active" | "done" | "out";
+  /** Text at the middle of the line (an edge weight). */
+  label?: string;
+}
+
+export interface Scene {
+  blocks: Block[];
+  links?: Link[];
+  /** Floor text that belongs to no block. */
+  notes?: Array<{ x: number; y: number; text: string; tone?: "hi" | "mid" | "lo" }>;
+}
+
+export interface Frame {
+  scene: Scene;
+  /** What happens in this step, in the reader's language. */
+  say: string;
+  /** Optional short status for the card's corner. */
+  readout?: string;
+}
+
+export interface Bounds {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Tallest point any block reaches, for a camera that never moves between frames. */
+  z1: number;
+}
+
+/** The smallest box that holds every block of every frame. */
+export function boundsOf(frames: Frame[], pad = 0): Bounds {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = 10;
+  for (const f of frames)
+    for (const b of f.scene.blocks) {
+      const w = (b.w ?? 12) / 2, d = (b.d ?? 12) / 2;
+      x0 = Math.min(x0, b.x - w);
+      x1 = Math.max(x1, b.x + w);
+      y0 = Math.min(y0, b.y - d);
+      y1 = Math.max(y1, b.y + d + (b.sub ? 8 : 0));
+      z1 = Math.max(z1, (b.z ?? 0) + (b.h ?? 10));
+    }
+  if (!isFinite(x0)) return { x0: -20, y0: -20, x1: 20, y1: 20, z1: 10 };
+  return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad, z1 };
+}
