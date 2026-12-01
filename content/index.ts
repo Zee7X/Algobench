@@ -2,10 +2,12 @@
 import type { Lesson } from "./types";
 import { lesson as bigO } from "./dsa/big-o";
 import { lesson as stack } from "./dsa/stack";
+import { lesson as queue } from "./dsa/queue";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/big-o": bigO,
   "dsa/stack": stack,
+  "dsa/queue": queue,
 };
 
 export const READY = Object.keys(LESSONS);

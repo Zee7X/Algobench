@@ -99,3 +99,6 @@ code{font-family:var(--anatomy-mono);font-size:.9em}
 .bracket-stack code{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid var(--anatomy-muted);font-size:16px;color:var(--anatomy-strong)}
 .bracket-stack code:last-child{background:var(--anatomy-strong);color:var(--anatomy-page)}
 .bracket-say{font-size:14px;min-height:22px}
+.qu-tip{stroke:none}
+.qu-tip[data-tone="lit"]{fill:var(--anatomy-lit)}
+.qu-tip[data-tone="red"]{fill:var(--anatomy-red)}
