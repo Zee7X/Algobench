@@ -6,6 +6,7 @@ import { fontVars } from "@/lib/fonts";
 import { LANGS, isLang, ui, type Lang } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { FreshCheck } from "@/components/site/FreshCheck";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
@@ -25,7 +26,8 @@ export default async function LangLayout({ children, params }: { children: React
   if (!isLang(lang)) notFound();
   return (
     <html lang={lang} className={fontVars}>
-      <body className="iso" data-theme="light">
+      <body className="iso" data-theme="dark">
+        <FreshCheck />
         <SiteHeader lang={lang as Lang} />
         {children}
         <SiteFooter lang={lang as Lang} />

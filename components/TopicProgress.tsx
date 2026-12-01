@@ -10,7 +10,7 @@ export function TopicProgress({ id, lang }: { id: string; lang: Lang }) {
   React.useEffect(() => mark(id, "opened"), [id, mark]);
   const done = progress.topics[id]?.status === "done";
   return (
-    <button type="button" className="btn btn-blue" aria-pressed={done} onClick={() => mark(id, done ? "opened" : "done")}>
+    <button type="button" className="btn btn-primary" aria-pressed={done} onClick={() => mark(id, done ? "opened" : "done")}>
       {done ? t.undoDone : t.markDone}
     </button>
   );

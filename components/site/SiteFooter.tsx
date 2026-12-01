@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { href } from "@/lib/curriculum";
 import { ui, type Lang } from "@/lib/i18n";
+import { Logo } from "@/components/site/Logo";
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const t = ui(lang);
   return (
-    <footer className="site-footer" data-tone="blue">
-      <div className="wrap footer-grid">
+    <footer className="site-footer">
+      <div className="frame footer-grid">
         <div>
-          <p className="footer-mark">Algobench</p>
+          <p className="footer-mark">
+            <Logo />
+          </p>
           <p>{t.tagline}.</p>
         </div>
         <nav aria-label="Footer">

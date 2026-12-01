@@ -128,7 +128,6 @@ export function HashMapFigure({ lang }: { lang: Lang }) {
   const [value, setValue] = React.useState(7);
   const [focus, setFocus] = React.useState<{ index: number; key?: string } | null>(null);
   const [message, setMessage] = React.useState<string>(t.intro);
-  const [touched, setTouched] = React.useState(false);
 
   const clean = key.trim().toLowerCase().slice(0, 12);
   const preview = clean ? HASHES[hash].fn(clean) : 0;
@@ -158,31 +157,18 @@ export function HashMapFigure({ lang }: { lang: Lang }) {
     setMessage(r.removed ? t.deleted(clean, r.index) : t.notThere(clean, r.index));
   };
   const switchHash = (next: HashName) => {
-    setTouched(true);
-    setHash(next);
+        setHash(next);
     setTable((t) => rehash(t, next));
     setFocus(null);
     setMessage(next === "buruk" ? t.toBad : t.toGood);
   };
 
-  // Idle tour: look up each key in turn.
-  React.useEffect(() => {
-    if (touched || still) return;
-    let i = 0;
-    const timer = window.setInterval(() => {
-      const e = SEED[i++ % SEED.length];
-      setKey(e.key);
-      doGet(e.key);
-    }, 1800);
-    return () => window.clearInterval(timer);
-  }, [touched, still, doGet]);
 
   const n = sizeOf(table);
   const lf = (n / BUCKETS).toFixed(2);
   const readout = t.readout(n, lang === "id" ? lf.replace(".", ",") : lf, longest(table));
   const touch = (fn: () => void) => () => {
-    setTouched(true);
-    fn();
+        fn();
   };
 
   return (
@@ -215,7 +201,7 @@ export function HashMapFigure({ lang }: { lang: Lang }) {
         <div className="hm-row">
           <label>
             key
-            <input value={key} onChange={(e) => (setTouched(true), setKey(e.target.value))} spellCheck={false} maxLength={12} />
+            <input value={key} onChange={(e) => setKey(e.target.value)} spellCheck={false} maxLength={12} />
           </label>
           <label>
             value

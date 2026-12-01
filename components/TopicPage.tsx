@@ -13,7 +13,7 @@ export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
   const lesson = LESSONS[entry.topic.id];
   return (
     <main>
-      <section className="band band-blue page-head">
+      <section className="band band-dark page-head">
         <div className="wrap">
           <p className="crumbs mono">
             <Link href={href(lang, `/${entry.track.id}/`)}>{tr(entry.track.title, lang)}</Link>
@@ -31,7 +31,7 @@ export function TopicPage({ entry, lang }: { entry: Located; lang: Lang }) {
         </div>
       </section>
 
-      <section className="band band-paper">
+      <section className="band band-alt">
         <div className="wrap lesson">
           {lesson ? (
             <lesson.Body lang={lang} />

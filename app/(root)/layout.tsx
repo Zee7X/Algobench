@@ -5,8 +5,8 @@ export const metadata = { title: "Algobench" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={fontVars}>
-      <body>{children}</body>
+    <html lang="en" className={fontVars}>
+      <body className="iso" data-theme="dark">{children}</body>
     </html>
   );
 }

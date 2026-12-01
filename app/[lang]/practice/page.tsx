@@ -16,7 +16,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const t = pick(lang);
   return (
     <main>
-      <section className="band band-blue page-head">
+      <section className="band band-dark page-head">
         <div className="wrap">
           <span className="tag">{ui(lang).nav.practice.toUpperCase()}</span>
           <h1 className="display-xl">{t("Latihan review kode", "Code review practice")}</h1>
@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           </p>
         </div>
       </section>
-      <section className="band band-paper">
+      <section className="band band-alt">
         <div className="wrap">
           {EXERCISES.map((ex, i) => (
             <ReviewExercise key={ex.id} ex={ex} index={i} lang={lang} />

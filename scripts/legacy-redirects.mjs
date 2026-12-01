@@ -1,5 +1,5 @@
 // After `next build`: give every pre-i18n URL (e.g. /dsa/hashing/hash-map/) a tiny page that
-// forwards to the same page under /id/ or /en/, so old links and bookmarks keep working.
+// forwards to the same page in English (the default), so old links and bookmarks keep working.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,11 +15,11 @@ const pagesUnder = (dir) =>
     return name === "index.html" ? [path] : [];
   });
 
-const page = (target) => `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Algobench</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="${BASE}/id/${target}">
-<meta http-equiv="refresh" content="0; url=${BASE}/id/${target}">
-<script>(function(){var l="id";try{var s=localStorage.getItem("algobench.lang");if(s==="id"||s==="en")l=s;else if(!navigator.languages.some(function(x){return x.toLowerCase().indexOf("id")===0}))l="en"}catch(e){}location.replace("${BASE}/"+l+"/${target}"+location.hash)})()</script>
-</head><body><p><a href="${BASE}/id/${target}">Algobench</a></p></body></html>`;
+const page = (target) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Algobench</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${BASE}/en/${target}">
+<meta http-equiv="refresh" content="0; url=${BASE}/en/${target}">
+<script>location.replace("${BASE}/en/${target}"+location.hash)</script>
+</head><body><p><a href="${BASE}/en/${target}">Algobench</a></p></body></html>`;
 
 const write = (oldPath, target) => {
   const file = join(OUT, oldPath, "index.html");
@@ -30,8 +30,8 @@ const write = (oldPath, target) => {
 };
 
 let count = 0;
-for (const file of pagesUnder(join(OUT, "id"))) {
-  const path = relative(join(OUT, "id"), dirname(file)).split("\\").join("/");
+for (const file of pagesUnder(join(OUT, "en"))) {
+  const path = relative(join(OUT, "en"), dirname(file)).split("\\").join("/");
   if (!path) continue; // "/" already chooses a language
   count += write(path, `${path}/`);
 }
