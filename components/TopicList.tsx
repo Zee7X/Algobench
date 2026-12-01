@@ -5,7 +5,7 @@ import type { Track } from "@/lib/curriculum";
 import { ALL } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress";
 
-export function TopicList({ track }: { track: Track }) {
+export function TopicList({ track, ready }: { track: Track; ready: string[] }) {
   const { progress } = useProgress();
   return (
     <div className="modules">
@@ -22,7 +22,7 @@ export function TopicList({ track }: { track: Track }) {
               return (
                 <li key={topic.id} data-status={status ?? "new"}>
                   <Link href={entry.href}>{topic.title}</Link>
-                  <span className="badge">{status === "done" ? "selesai" : topic.ready ? "" : "segera"}</span>
+                  <span className="badge">{status === "done" ? "selesai" : ready.includes(topic.id) ? "" : "segera"}</span>
                 </li>
               );
             })}
