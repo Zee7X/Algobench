@@ -4,12 +4,14 @@ import { lesson as bigO } from "./dsa/big-o";
 import { lesson as stack } from "./dsa/stack";
 import { lesson as queue } from "./dsa/queue";
 import { lesson as hashMap } from "./dsa/hash-map";
+import { lesson as binarySearch } from "./dsa/binary-search";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/big-o": bigO,
   "dsa/stack": stack,
   "dsa/queue": queue,
   "dsa/hash-map": hashMap,
+  "dsa/binary-search": binarySearch,
 };
 
 export const READY = Object.keys(LESSONS);

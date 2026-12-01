@@ -110,3 +110,12 @@ code{font-family:var(--anatomy-mono);font-size:.9em}
 .hm-calc{margin:12px 0 4px;font-size:14px}
 .hm-calc b{color:var(--anatomy-strong)}
 .hm-message{font-size:14px;color:var(--anatomy-strong);min-height:22px;margin:0}
+.bs-block[data-state="out"]{opacity:.32}
+.bs-targets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.bs-targets .button{padding:4px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+.note ul{margin:6px 0 0;padding-left:18px}
+.bs-block[data-state="mid"]>.iso-solid>.iso-top{fill:var(--anatomy-strong)}
+.bs-block[data-state="mid"]>.iso-solid>.iso-shade{fill:color-mix(in srgb,var(--anatomy-strong) 18%,var(--anatomy-shade-2))}
+.bs-block[data-state="found"]>.iso-solid>.iso-top{fill:var(--anatomy-green)}
+.bs-block[data-state="found"]>.iso-solid>.iso-shade{fill:color-mix(in srgb,var(--anatomy-green) 22%,var(--anatomy-shade-2))}
+.bs-block[data-state="found"]>.iso-solid>.iso-edge{stroke:color-mix(in srgb,var(--anatomy-green) 70%,#000)}
