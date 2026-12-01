@@ -102,3 +102,11 @@ code{font-family:var(--anatomy-mono);font-size:.9em}
 .qu-tip{stroke:none}
 .qu-tip[data-tone="lit"]{fill:var(--anatomy-lit)}
 .qu-tip[data-tone="red"]{fill:var(--anatomy-red)}
+.hm-panel{margin:16px 0;padding:16px 18px;border-radius:12px;background:var(--anatomy-card);box-shadow:var(--anatomy-lift)}
+.hm-row{display:flex;flex-wrap:wrap;gap:16px}
+.hm-row label{display:flex;align-items:center;gap:8px;font-size:14px}
+.hm-row input{font:15px var(--anatomy-mono);padding:6px 10px;border-radius:8px;border:1px solid var(--anatomy-muted);background:var(--anatomy-page);color:var(--anatomy-strong);width:160px}
+.hm-row input[type="number"]{width:90px}
+.hm-calc{margin:12px 0 4px;font-size:14px}
+.hm-calc b{color:var(--anatomy-strong)}
+.hm-message{font-size:14px;color:var(--anatomy-strong);min-height:22px;margin:0}
