@@ -388,3 +388,21 @@ input:focus { border-color: var(--soft); outline: none; }
 .gist p + p { margin-top: 10px; }
 .lesson ol.steps { max-width: 66ch; padding-left: 22px; }
 .lesson ol.steps li { margin: 10px 0; }
+
+/* Step-by-step boards */
+.bd-block[data-state="out"] { opacity: .28; }
+.bd-block[data-state="ghost"] { opacity: .5; }
+.bd-block[data-state="done"] > .iso-solid > .iso-top { fill: color-mix(in srgb, var(--ok) 55%, var(--anatomy-top)); }
+.bd-block[data-state="done"] > .iso-solid > .iso-shade { fill: color-mix(in srgb, var(--ok) 30%, var(--anatomy-shade-2)); }
+.bd-block[data-state="compare"] > .iso-solid > .iso-top { fill: color-mix(in srgb, var(--accent) 35%, var(--anatomy-top)); }
+.bd-block[data-state="compare"] > .iso-solid > .iso-edge { stroke: var(--accent); }
+.bd-block[data-state="mark"] > .iso-solid > .iso-edge { stroke: var(--accent); stroke-width: 1.1; }
+.bd-link[data-state="active"] .iso-line { stroke: var(--accent); stroke-width: 1.2; }
+.bd-link[data-state="done"] .iso-line { stroke: var(--ok); }
+.bd-link[data-state="out"] { opacity: .35; }
+.sp-say { font-size: 16px; color: var(--text); min-height: 52px; margin: 0 0 8px; max-width: 66ch; }
+.sp-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.sp-inputs label { display: flex; align-items: center; gap: 8px; font: 13px var(--mono-f); color: var(--muted); }
+.sp-inputs input { width: 220px; }
+.bd-link .iso-line { stroke-width: 1.15; }
+.bd-link[data-state="active"] .iso-dots, .bd-link[data-state="active"] circle { fill: var(--accent); }
