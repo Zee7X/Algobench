@@ -6,6 +6,11 @@ import { lesson as queue } from "./dsa/queue";
 import { lesson as hashMap } from "./dsa/hash-map";
 import { lesson as binarySearch } from "./dsa/binary-search";
 import { lesson as nPlusOne } from "./backend/n-plus-one";
+import { lesson as indexDatabase } from "./backend/index-database";
+import { lesson as pagination } from "./backend/pagination";
+import { lesson as cacheLru } from "./backend/cache-lru";
+import { lesson as cacheInvalidation } from "./backend/cache-invalidation";
+import { lesson as connectionPool } from "./backend/connection-pool";
 import { lesson as algoritma } from "./dsa/algoritma";
 import { lesson as kasus } from "./dsa/kasus";
 import { lesson as memori } from "./dsa/memori";
@@ -100,6 +105,11 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/floating-point": floatingPoint,
   "dsa/review-kode-ai": reviewKodeAi,
   "backend/n-plus-one": nPlusOne,
+  "backend/index-database": indexDatabase,
+  "backend/pagination": pagination,
+  "backend/cache-lru": cacheLru,
+  "backend/cache-invalidation": cacheInvalidation,
+  "backend/connection-pool": connectionPool,
 };
 
 export const READY = Object.keys(LESSONS);
