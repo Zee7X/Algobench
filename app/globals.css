@@ -404,3 +404,5 @@ input:focus { border-color: var(--soft); outline: none; }
 .sp-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .sp-inputs label { display: flex; align-items: center; gap: 8px; font: 13px var(--mono-f); color: var(--muted); }
 .sp-inputs input { width: 220px; }
+.bd-link .iso-line { stroke-width: 1.15; }
+.bd-link[data-state="active"] .iso-dots, .bd-link[data-state="active"] circle { fill: var(--accent); }

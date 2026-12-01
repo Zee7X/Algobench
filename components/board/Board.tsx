@@ -65,9 +65,9 @@ export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: n
       const g = (l.gap ?? 6) + 2.4;
       x1 -= ((x1 - x0) / len) * g;
       y1 -= ((y1 - y0) / len) * g;
-      dot = k.dotsSvg([k.iso([x1, y1, 0.05], P)], { size: 1.1, tone: state === "active" ? "hi" : "mid" });
+      dot = k.dotsSvg([k.iso([x1, y1, 0.05], P)], { size: 1.6, tone: "hi" });
     }
-    out.push(`<g class="bd-link" data-state="${state}">${k.lineSvg(k.lineOnTop([x0, y0], [x1, y1], 0.05, P), { tone: state === "active" ? "hi" : state === "out" ? "faint" : "lo" })}${dot}</g>`);
+    out.push(`<g class="bd-link" data-state="${state}">${k.lineSvg(k.lineOnTop([x0, y0], [x1, y1], 0.05, P), { tone: state === "active" ? "hi" : state === "out" ? "faint" : "mid" })}${dot}</g>`);
     if (l.label) out.push(k.faceTextSvg(k.topMatrix([(x0 + x1) / 2, (y0 + y1) / 2 + 4], 0.05, P, "x"), l.label, { size: 3.6, tone: state === "active" ? "hi" : "mid", anchor: "middle" }));
   }
   const order = [...scene.blocks].sort((a, b) => k.depthOf([a.x, a.y, a.z ?? 0], P) - k.depthOf([b.x, b.y, b.z ?? 0], P));
