@@ -126,3 +126,17 @@ code{font-family:var(--anatomy-mono);font-size:.9em}
 .np-log li[data-state="done"]{color:var(--anatomy-text)}
 .np-log li[data-state="now"]{color:var(--anatomy-strong);font-weight:600}
 .np-log li span{float:right;opacity:.7}
+.review{margin:28px 0 40px;padding:20px;border-radius:12px;background:var(--anatomy-card);box-shadow:var(--anatomy-lift)}
+.review h2{margin-top:0}
+.review-code{margin:8px 0 16px;padding:0;list-style:none;border-radius:10px;overflow:hidden;background:var(--anatomy-page)}
+.review-code button{display:flex;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:3px 12px;font:13.5px/1.6 var(--anatomy-mono);color:var(--anatomy-strong);cursor:pointer}
+.review-code button:hover:not(:disabled){background:color-mix(in srgb,var(--anatomy-muted) 14%,transparent)}
+.review-code button:disabled{cursor:default}
+.review-code .ln{color:var(--anatomy-muted);min-width:1.6em;text-align:right;user-select:none}
+.review-code code{white-space:pre}
+.review-code button[data-state="picked"]{background:color-mix(in srgb,var(--anatomy-strong) 12%,transparent)}
+.review-code button[data-state="answer"]{background:color-mix(in srgb,var(--anatomy-green) 18%,transparent)}
+.review-code button[data-state="wrong"]{background:color-mix(in srgb,var(--anatomy-red) 14%,transparent)}
+.quiz-option[aria-pressed="true"]:not(:disabled){border-color:var(--anatomy-strong);background:color-mix(in srgb,var(--anatomy-strong) 10%,var(--anatomy-page))}
+.review-result{margin-top:10px}
+.review-fix{margin:10px 0;padding:12px 14px;border-radius:10px;background:var(--anatomy-page);overflow-x:auto;font:13.5px/1.6 var(--anatomy-mono);color:var(--anatomy-strong)}

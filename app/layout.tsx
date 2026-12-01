@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/dsa/">DSA</Link>
             <Link href="/backend/">Backend</Link>
             <Link href="/frontend/">Frontend</Link>
+            <Link href="/latihan/">Latihan</Link>
             <Link href="/tentang/">Tentang</Link>
           </nav>
         </header>

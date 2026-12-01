@@ -26,6 +26,13 @@ export default function Home() {
           );
         })}
       </section>
+      <section className="tracks">
+        <Link href="/latihan/" className="track-card">
+          <span className="step">Latihan</span>
+          <h2>Review kode AI</h2>
+          <p>Kode yang tampak benar dan lolos tes kecil. Temukan baris yang bermasalah dan lihat dampaknya saat data membesar.</p>
+        </Link>
+      </section>
     </>
   );
 }
