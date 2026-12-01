@@ -17,3 +17,13 @@ export function Note({ title, children }: { title: string; children: React.React
     </aside>
   );
 }
+
+/** The short version of a lesson: what to remember if you remember nothing else. */
+export function Gist({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <aside className="gist">
+      <strong>{title}</strong>
+      <div>{children}</div>
+    </aside>
+  );
+}
