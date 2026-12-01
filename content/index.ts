@@ -26,6 +26,12 @@ import { lesson as virtualDom } from "./frontend/virtual-dom";
 import { lesson as reRender } from "./frontend/re-render";
 import { lesson as debounceThrottle } from "./frontend/debounce-throttle";
 import { lesson as virtualization } from "./frontend/virtualization";
+import { lesson as requestWaterfall } from "./frontend/request-waterfall";
+import { lesson as serverState } from "./frontend/server-state";
+import { lesson as autocomplete } from "./frontend/autocomplete";
+import { lesson as undoRedo } from "./frontend/undo-redo";
+import { lesson as bundleSplitting } from "./frontend/bundle-splitting";
+import { lesson as rendering } from "./frontend/rendering";
 import { lesson as algoritma } from "./dsa/algoritma";
 import { lesson as kasus } from "./dsa/kasus";
 import { lesson as memori } from "./dsa/memori";
@@ -140,6 +146,12 @@ export const LESSONS: Record<string, Lesson> = {
   "frontend/re-render": reRender,
   "frontend/debounce-throttle": debounceThrottle,
   "frontend/virtualization": virtualization,
+  "frontend/request-waterfall": requestWaterfall,
+  "frontend/server-state": serverState,
+  "frontend/autocomplete": autocomplete,
+  "frontend/undo-redo": undoRedo,
+  "frontend/bundle-splitting": bundleSplitting,
+  "frontend/rendering": rendering,
 };
 
 export const READY = Object.keys(LESSONS);
