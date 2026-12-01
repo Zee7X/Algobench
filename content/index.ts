@@ -11,6 +11,11 @@ import { lesson as pagination } from "./backend/pagination";
 import { lesson as cacheLru } from "./backend/cache-lru";
 import { lesson as cacheInvalidation } from "./backend/cache-invalidation";
 import { lesson as connectionPool } from "./backend/connection-pool";
+import { lesson as rateLimiter } from "./backend/rate-limiter";
+import { lesson as loadBalancer } from "./backend/load-balancer";
+import { lesson as consistentHashing } from "./backend/consistent-hashing";
+import { lesson as messageQueue } from "./backend/message-queue";
+import { lesson as transaction } from "./backend/transaction";
 import { lesson as algoritma } from "./dsa/algoritma";
 import { lesson as kasus } from "./dsa/kasus";
 import { lesson as memori } from "./dsa/memori";
@@ -110,6 +115,11 @@ export const LESSONS: Record<string, Lesson> = {
   "backend/cache-lru": cacheLru,
   "backend/cache-invalidation": cacheInvalidation,
   "backend/connection-pool": connectionPool,
+  "backend/rate-limiter": rateLimiter,
+  "backend/load-balancer": loadBalancer,
+  "backend/consistent-hashing": consistentHashing,
+  "backend/message-queue": messageQueue,
+  "backend/transaction": transaction,
 };
 
 export const READY = Object.keys(LESSONS);
