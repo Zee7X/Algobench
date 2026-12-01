@@ -36,6 +36,12 @@ import { lesson as bTree } from "./dsa/b-tree";
 import { lesson as trie } from "./dsa/trie";
 import { lesson as heap } from "./dsa/heap";
 import { lesson as topK } from "./dsa/top-k";
+import { lesson as representasiGraph } from "./dsa/representasi-graph";
+import { lesson as bfs } from "./dsa/bfs";
+import { lesson as dfs } from "./dsa/dfs";
+import { lesson as dijkstra } from "./dsa/dijkstra";
+import { lesson as topologicalSort } from "./dsa/topological-sort";
+import { lesson as unionFind } from "./dsa/union-find";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/algoritma": algoritma,
@@ -73,6 +79,12 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/trie": trie,
   "dsa/heap": heap,
   "dsa/top-k": topK,
+  "dsa/representasi-graph": representasiGraph,
+  "dsa/bfs": bfs,
+  "dsa/dfs": dfs,
+  "dsa/dijkstra": dijkstra,
+  "dsa/topological-sort": topologicalSort,
+  "dsa/union-find": unionFind,
   "backend/n-plus-one": nPlusOne,
 };
 

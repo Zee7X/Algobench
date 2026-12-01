@@ -150,7 +150,7 @@ export function topKFrames(stream: number[], k: number, lang: Lang): Frame[] {
       down();
       frames.push({ scene: scene(i, (j) => (h[j] === v ? "active" : "idle")), say: t(`${v} > puncak ${old}: buang ${old}, masukkan ${v}. Puncak baru ${h[0]}.`, `${v} > the top ${old}: drop ${old}, add ${v}. The new top is ${h[0]}.`), readout: t(`puncak ${h[0]}`, `top ${h[0]}`) });
     } else {
-      frames.push({ scene: scene(i, (j) => (j === 0 ? "compare" : "idle")), say: t(`${v} ≤ puncak ${h[0]}: tidak masuk ${k} besar. Abaikan, cukup satu perbandingan.`, `${v} ≤ the top ${h[0]}: not in the top ${k}. Skip it, with a single comparison.`), readout: t(`puncak ${h[0]}`, `top ${h[0]}`) });
+      frames.push({ scene: scene(i, (j) => (j === 0 ? "compare" : "idle")), say: t(`${v} tidak lebih besar dari puncak ${h[0]}: tidak masuk ${k} besar. Abaikan, cukup satu perbandingan.`, `${v} is not bigger than the top ${h[0]}: not in the top ${k}. Skip it, with a single comparison.`), readout: t(`puncak ${h[0]}`, `top ${h[0]}`) });
     }
   });
   const best = [...h].sort((a, b) => b - a);

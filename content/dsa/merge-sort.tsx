@@ -58,10 +58,10 @@ function merge(left, right) {
       <h2>{t("Dari mana n log n", "Where n log n comes from")}</h2>
       {t(
         <p>
-          Daftar 8 angka dibagi dua 3 kali sampai tinggal potongan berisi satu (8 → 4 → 2 → 1). Itu log₂(8) = 3 tingkat. Di setiap tingkat, semua 8 angka ikut digabung sekali. Jadi totalnya sekitar 8 × 3. Untuk sejuta angka: sekitar 20 tingkat × sejuta, yaitu 20 juta langkah. Bandingkan dengan 500 miliar untuk selection sort.
+          Daftar 8 angka dibagi dua 3 kali sampai tinggal potongan berisi satu (8, 4, 2, 1). Itu log₂(8) = 3 tingkat. Di setiap tingkat, semua 8 angka ikut digabung sekali. Jadi totalnya sekitar 8 × 3. Untuk sejuta angka: sekitar 20 tingkat × sejuta, yaitu 20 juta langkah. Bandingkan dengan 500 miliar untuk selection sort.
         </p>,
         <p>
-          A list of 8 numbers is halved 3 times before the pieces hold one each (8 → 4 → 2 → 1). That is log₂(8) = 3 levels. At every level, all 8 numbers are merged once. So the total is about 8 × 3. For a million numbers: about 20 levels × a million, or 20 million steps. Compare that with 500 billion for selection sort.
+          A list of 8 numbers is halved 3 times before the pieces hold one each (8, 4, 2, 1). That is log₂(8) = 3 levels. At every level, all 8 numbers are merged once. So the total is about 8 × 3. For a million numbers: about 20 levels × a million, or 20 million steps. Compare that with 500 billion for selection sort.
         </p>,
       )}
 
@@ -77,12 +77,12 @@ function merge(left, right) {
         questions={t(
           [
             { q: "Kenapa menggabungkan dua daftar urut hanya butuh sekitar n langkah?", options: ["Karena memakai hash map", "Cukup bandingkan dua angka terdepan, dan setiap angka diambil sekali", "Karena daftarnya kecil", "Tidak benar, butuh n²"], answer: 1, explain: "Kedua daftar sudah urut, jadi yang terkecil pasti ada di salah satu kepala." },
-            { q: "Daftar 16 angka. Berapa tingkat pembagian sampai tiap potongan berisi satu?", options: ["2", "4", "8", "16"], answer: 1, explain: "16 → 8 → 4 → 2 → 1: empat kali dibagi dua, log₂(16) = 4." },
+            { q: "Daftar 16 angka. Berapa tingkat pembagian sampai tiap potongan berisi satu?", options: ["2", "4", "8", "16"], answer: 1, explain: "16, 8, 4, 2, 1: empat kali dibagi dua, log₂(16) = 4." },
             { q: "Apa kelemahan utama merge sort dibanding insertion sort?", options: ["Lebih lambat untuk data besar", "Butuh memori tambahan sebesar daftar", "Tidak stabil", "Hanya untuk angka"], answer: 1, explain: "Hasil gabungan ditulis ke daftar baru. Insertion sort bekerja di tempat." },
           ],
           [
             { q: "Why does merging two sorted lists take only about n steps?", options: ["Because it uses a hash map", "You only compare the two front numbers, and each number is taken once", "Because the lists are small", "It doesn't, it takes n²"], answer: 1, explain: "Both lists are sorted, so the smallest is always at one of the two heads." },
-            { q: "A list of 16 numbers. How many levels of splitting until each piece holds one?", options: ["2", "4", "8", "16"], answer: 1, explain: "16 → 8 → 4 → 2 → 1: halved four times, log₂(16) = 4." },
+            { q: "A list of 16 numbers. How many levels of splitting until each piece holds one?", options: ["2", "4", "8", "16"], answer: 1, explain: "16, 8, 4, 2, 1: halved four times, log₂(16) = 4." },
             { q: "What is merge sort's main weakness compared with insertion sort?", options: ["Slower on big data", "It needs extra memory as big as the list", "It isn't stable", "It only works on numbers"], answer: 1, explain: "Merged results are written into a new list. Insertion sort works in place." },
           ],
         )}
