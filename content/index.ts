@@ -16,6 +16,10 @@ import { lesson as loadBalancer } from "./backend/load-balancer";
 import { lesson as consistentHashing } from "./backend/consistent-hashing";
 import { lesson as messageQueue } from "./backend/message-queue";
 import { lesson as transaction } from "./backend/transaction";
+import { lesson as idempotency } from "./backend/idempotency";
+import { lesson as replication } from "./backend/replication";
+import { lesson as sharding } from "./backend/sharding";
+import { lesson as circuitBreaker } from "./backend/circuit-breaker";
 import { lesson as algoritma } from "./dsa/algoritma";
 import { lesson as kasus } from "./dsa/kasus";
 import { lesson as memori } from "./dsa/memori";
@@ -120,6 +124,10 @@ export const LESSONS: Record<string, Lesson> = {
   "backend/consistent-hashing": consistentHashing,
   "backend/message-queue": messageQueue,
   "backend/transaction": transaction,
+  "backend/idempotency": idempotency,
+  "backend/replication": replication,
+  "backend/sharding": sharding,
+  "backend/circuit-breaker": circuitBreaker,
 };
 
 export const READY = Object.keys(LESSONS);
