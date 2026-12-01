@@ -381,3 +381,10 @@ input:focus { border-color: var(--soft); outline: none; }
   .mobile-nav { display: flex; gap: 22px; overflow-x: auto; padding: 0 clamp(16px, 3vw, 28px); border-top: 1px solid var(--line); font: 600 11.5px/1 var(--display); font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; scrollbar-width: none; }
   .mobile-nav a { color: var(--soft); text-decoration: none; padding: 13px 0; white-space: nowrap; }
 }
+
+.gist { margin: 40px 0 8px; padding: 22px 24px; border: 1px solid var(--accent); background: var(--accent-soft); max-width: 66ch; }
+.gist strong { display: block; font: 500 11.5px/1 var(--mono-f); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+.gist p { margin: 0; color: var(--text); font-size: 18px; line-height: 1.6; }
+.gist p + p { margin-top: 10px; }
+.lesson ol.steps { max-width: 66ch; padding-left: 22px; }
+.lesson ol.steps li { margin: 10px 0; }
