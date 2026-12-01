@@ -108,12 +108,12 @@ class MinHeap {
           [
             { q: "Di min-heap, di mana elemen terkecil?", options: ["Di ujung array", "Di posisi 0, puncak", "Di daun paling kiri", "Bisa di mana saja"], answer: 1, explain: "Setiap induk tidak lebih besar dari anaknya, jadi yang terkecil pasti di puncak." },
             { q: "Node di posisi 4. Di mana anak-anaknya?", options: ["5 dan 6", "8 dan 9", "9 dan 10", "2 dan 3"], answer: 2, explain: "2 × 4 + 1 = 9 dan 2 × 4 + 2 = 10." },
-            { q: "Apa yang tidak dijamin heap?", options: ["Yang terkecil di puncak", "Induk ≤ anak", "Isi array terurut", "Tree terisi rapat"], answer: 2, explain: "Kiri dan kanan bebas. [2, 5, 3] adalah heap yang sah, tapi tidak urut." },
+            { q: "Apa yang tidak dijamin heap?", options: ["Yang terkecil di puncak", "Induk tidak lebih besar dari anak", "Isi array terurut", "Tree terisi rapat"], answer: 2, explain: "Kiri dan kanan bebas. [2, 5, 3] adalah heap yang sah, tapi tidak urut." },
           ],
           [
             { q: "In a min-heap, where is the smallest element?", options: ["At the end of the array", "At position 0, the top", "At the leftmost leaf", "Anywhere"], answer: 1, explain: "Every parent is not bigger than its children, so the smallest must be on top." },
             { q: "A node is at position 4. Where are its children?", options: ["5 and 6", "8 and 9", "9 and 10", "2 and 3"], answer: 2, explain: "2 × 4 + 1 = 9 and 2 × 4 + 2 = 10." },
-            { q: "What does a heap not promise?", options: ["The smallest is on top", "Parent ≤ child", "The array is sorted", "The tree is tightly packed"], answer: 2, explain: "Left and right are free. [2, 5, 3] is a valid heap, but not sorted." },
+            { q: "What does a heap not promise?", options: ["The smallest is on top", "Parent not bigger than child", "The array is sorted", "The tree is tightly packed"], answer: 2, explain: "Left and right are free. [2, 5, 3] is a valid heap, but not sorted." },
           ],
         )}
       />

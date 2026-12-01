@@ -11,11 +11,11 @@ function Body({ lang }: { lang: Lang }) {
       <Gist title={t("Intinya", "In short")}>
         {t(
           <>
-            <p>Hash map menyimpan pasangan "nama → isi" dan bisa menemukan isinya hampir seketika, berapa pun jumlah datanya.</p>
+            <p>Hash map menyimpan pasangan nama dan isi dan bisa menemukan isinya hampir seketika, berapa pun jumlah datanya.</p>
             <p>Caranya: nama diubah menjadi nomor laci, jadi kita langsung membuka laci yang tepat tanpa memeriksa laci lain.</p>
           </>,
           <>
-            <p>A hash map stores "name → value" pairs and finds a value almost instantly, however much data there is.</p>
+            <p>A hash map stores name and value pairs and finds a value almost instantly, however much data there is.</p>
             <p>The trick: the name is turned into a drawer number, so you open the right drawer straight away without checking the others.</p>
           </>,
         )}

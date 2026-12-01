@@ -102,7 +102,7 @@ export function simpleSortFrames(values: number[], kind: SimpleSort, lang: Lang)
           moves++;
           swapped = true;
         }
-        push((i) => (i > end ? "done" : i === j || i === j + 1 ? (swap ? "active" : "compare") : "idle"), swap ? t(`${a[j + 1]} > ${a[j]}: tukar.`, `${a[j + 1]} > ${a[j]}: swap.`) : t(`${a[j]} ≤ ${a[j + 1]}: sudah benar.`, `${a[j]} ≤ ${a[j + 1]}: already in order.`), { j });
+        push((i) => (i > end ? "done" : i === j || i === j + 1 ? (swap ? "active" : "compare") : "idle"), swap ? t(`${a[j + 1]} > ${a[j]}: tukar.`, `${a[j + 1]} > ${a[j]}: swap.`) : t(`${a[j]} tidak lebih besar dari ${a[j + 1]}: sudah benar.`, `${a[j]} is not bigger than ${a[j + 1]}: already in order.`), { j });
       }
       if (!swapped) {
         push(() => "done", t("Satu putaran tanpa tukar: semuanya sudah urut, berhenti lebih awal.", "A whole pass with no swaps: everything is in order, so stop early."));
@@ -134,7 +134,7 @@ export function simpleSortFrames(values: number[], kind: SimpleSort, lang: Lang)
           moves++;
         }
         const at = swap ? j - 1 : j;
-        push((k) => (k === at ? "active" : k === at + 1 && swap ? "compare" : k <= i ? "mark" : "idle"), swap ? t(`${a[j]} lebih besar dari ${a[j - 1]}: geser ${a[j - 1]} ke kiri.`, `${a[j]} is bigger than ${a[j - 1]}: slide ${a[j - 1]} left.`) : t(`${a[j - 1]} ≤ ${a[j]}: ${a[j]} sudah di tempatnya.`, `${a[j - 1]} ≤ ${a[j]}: ${a[j]} is in its place.`), { j: at });
+        push((k) => (k === at ? "active" : k === at + 1 && swap ? "compare" : k <= i ? "mark" : "idle"), swap ? t(`${a[j]} lebih besar dari ${a[j - 1]}: geser ${a[j - 1]} ke kiri.`, `${a[j]} is bigger than ${a[j - 1]}: slide ${a[j - 1]} left.`) : t(`${a[j - 1]} tidak lebih besar dari ${a[j]}: ${a[j]} sudah di tempatnya.`, `${a[j - 1]} is not bigger than ${a[j]}: ${a[j]} is in its place.`), { j: at });
         if (!swap) break;
         j--;
       }
@@ -231,7 +231,7 @@ export function quickSortFrames(values: number[], lang: Lang): Frame[] {
         [a[i], a[j]] = [a[j], a[i]];
         i++;
       }
-      frames.push({ scene: rowScene(bars(a, st(j)), { pointers: { i, j } }), say: small ? t(`${a[i - 1]} < ${pivot}: masuk ke kelompok kiri, i maju.`, `${a[i - 1]} < ${pivot}: it joins the left group, i moves on.`) : t(`${a[j]} ≥ ${pivot}: biarkan di kanan.`, `${a[j]} ≥ ${pivot}: leave it on the right.`), readout: ro() });
+      frames.push({ scene: rowScene(bars(a, st(j)), { pointers: { i, j } }), say: small ? t(`${a[i - 1]} < ${pivot}: masuk ke kelompok kiri, i maju.`, `${a[i - 1]} < ${pivot}: it joins the left group, i moves on.`) : t(`${a[j]} tidak lebih kecil dari ${pivot}: biarkan di kanan.`, `${a[j]} is not smaller than ${pivot}: leave it on the right.`), readout: ro() });
     }
     [a[i], a[hi]] = [a[hi], a[i]];
     fixed.add(i);
