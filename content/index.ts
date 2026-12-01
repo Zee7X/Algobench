@@ -29,6 +29,13 @@ import { lesson as twoPointers } from "./dsa/two-pointers";
 import { lesson as slidingWindow } from "./dsa/sliding-window";
 import { lesson as prefixSum } from "./dsa/prefix-sum";
 import { lesson as greedy } from "./dsa/greedy";
+import { lesson as traversal } from "./dsa/traversal";
+import { lesson as bst } from "./dsa/bst";
+import { lesson as balancing } from "./dsa/balancing";
+import { lesson as bTree } from "./dsa/b-tree";
+import { lesson as trie } from "./dsa/trie";
+import { lesson as heap } from "./dsa/heap";
+import { lesson as topK } from "./dsa/top-k";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/algoritma": algoritma,
@@ -59,6 +66,13 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/sliding-window": slidingWindow,
   "dsa/prefix-sum": prefixSum,
   "dsa/greedy": greedy,
+  "dsa/traversal": traversal,
+  "dsa/bst": bst,
+  "dsa/balancing": balancing,
+  "dsa/b-tree": bTree,
+  "dsa/trie": trie,
+  "dsa/heap": heap,
+  "dsa/top-k": topK,
   "backend/n-plus-one": nPlusOne,
 };
 
