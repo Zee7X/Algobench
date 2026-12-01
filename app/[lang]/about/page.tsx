@@ -14,13 +14,13 @@ export default async function About({ params }: { params: Promise<Params> }) {
   const t = pick(lang);
   return (
     <main>
-      <section className="band band-blue page-head">
+      <section className="band band-dark page-head">
         <div className="wrap">
           <span className="tag">{t("TENTANG", "ABOUT")}</span>
           <h1 className="display-xl">{t("Tentang Algobench", "About Algobench")}</h1>
         </div>
       </section>
-      <section className="band band-paper">
+      <section className="band band-alt">
         <div className="wrap prose">
           <p>
             {t(

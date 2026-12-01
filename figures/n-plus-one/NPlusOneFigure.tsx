@@ -13,6 +13,7 @@ const S = {
     keyRaised: (n: number) => `Baris post (${n} per halaman)`,
     keyDim: "Pin penghitung: naik satu setiap query",
     stage: "Ganti mode N+1 atau eager loading (Enter, Spasi, atau panah kiri/kanan)",
+    replay: "Putar ulang",
     label: (n: number) => `Lemari arsip database di belakang, rel dengan kereta di tengah, dan rak aplikasi berisi ${n} slot post di depan. Setiap kali kereta bolak-balik ke lemari, satu query dikirim dan satu pin penghitung naik.`,
     mode: "Mode",
   },
@@ -22,6 +23,7 @@ const S = {
     keyRaised: (n: number) => `Post rows (${n} per page)`,
     keyDim: "Counter pins: one rises per query",
     stage: "Switch between N+1 and eager loading (Enter, Space, or left/right arrows)",
+    replay: "Replay",
     label: (n: number) => `A database filing cabinet at the back, a rail with a shuttle in the middle, and an app tray with ${n} post slots at the front. Every round trip of the shuttle sends one query and raises one counter pin.`,
     mode: "Mode",
   },
@@ -60,7 +62,6 @@ const T_LOAD = 0.4;
 const T_BACK = 0.55;
 const T_UNLOAD = 0.3;
 const TRIP = T_GO + T_LOAD + T_BACK + T_UNLOAD;
-const HOLD = 2.8;
 const ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 const fmtFor = (lang: Lang) => (ms: number) => (lang === "id" ? ms.toFixed(1).replace(".", ",") : ms.toFixed(1));
 
@@ -107,6 +108,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: {
   const t = S[lang];
   const still = useStillness();
   const [mode, setMode] = React.useState<Mode>("nplus1");
+  const [run, setRun] = React.useState(0);
   const root = React.useRef<HTMLDivElement | null>(null);
   const log = React.useRef<HTMLOListElement | null>(null);
   const clock = React.useRef(0);
@@ -117,6 +119,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: {
     modeRef.current = next;
     clock.current = 0;
     setMode(next);
+    setRun((r) => r + 1);
   }, []);
 
   React.useEffect(() => {
@@ -186,9 +189,10 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: {
       const want = D.MODE_ANGLE[modeRef.current];
       angle.current += (want - angle.current) * (1 - Math.exp(-dt / 0.18));
       if (Math.abs(want - angle.current) < 0.002) angle.current = want;
-      if (clock.current > D.PLANS[modeRef.current].length * TRIP + HOLD) choose(modeRef.current === "nplus1" ? "eager" : "nplus1");
+      // One run per mode: stop at the end instead of switching modes on its own.
+      const finished = clock.current > D.PLANS[modeRef.current].length * TRIP + 0.2 && angle.current === want;
       draw();
-      frame = visible ? requestAnimationFrame(tick) : 0;
+      frame = visible && !finished ? requestAnimationFrame(tick) : 0;
     };
     const run = () => {
       if (still) {
@@ -214,7 +218,7 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: {
       io.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [D, still, mode, choose, lang]);
+  }, [D, still, mode, run, lang]);
 
   const toggle = () => choose(modeRef.current === "nplus1" ? "eager" : "nplus1");
   const fmt = fmtFor(lang);
@@ -258,6 +262,9 @@ export function NPlusOneFigure({ svg, data: D, width, height, caption, lang }: {
         </button>
         <button type="button" className="button" aria-pressed={mode === "eager"} onClick={() => choose("eager")}>
           Eager loading
+        </button>
+        <button type="button" className="button button-quiet" onClick={() => choose(modeRef.current)}>
+          {t.replay}
         </button>
       </div>
       <ol className="np-log" ref={log} aria-live="polite">

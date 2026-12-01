@@ -19,7 +19,7 @@ export function HeroFigure({ lang }: { lang: Lang }) {
   const screws = k.corners(PLATE, 10);
   const top = BASE_H;
   return (
-    <div className="on-blue">
+    <div className="hero-figure">
     <IsoFigure width={W} height={H} label={lang === "id" ? "Fondasi struktur data dan algoritma, dengan backend dan frontend berdiri di atasnya." : "A foundation of data structures and algorithms, with backend and frontend standing on it."}>
       <path className="iso-halo" d={k.haloOf(PLATE, -14, 12, P)} />
       {k.corners(PLATE, 22).map(([x, y]) => (

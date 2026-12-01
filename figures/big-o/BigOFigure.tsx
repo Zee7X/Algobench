@@ -122,23 +122,10 @@ export function BigOFigure({ lang }: { lang: Lang }) {
   const t = S[lang];
   const still = useStillness();
   const [index, setIndex] = React.useState(N_VALUES.indexOf(1000));
-  const [touched, setTouched] = React.useState(false);
   const n = N_VALUES[index];
   const groups = React.useRef<Array<SVGGElement | null>>([]);
   const heights = React.useRef<number[]>(RATES.map(() => Z0));
 
-  // Idle tour: step n up and down through its values until someone touches the figure.
-  React.useEffect(() => {
-    if (touched || still) return;
-    let dir = 1;
-    const timer = window.setInterval(() => {
-      setIndex((i) => {
-        if (i + dir >= N_VALUES.length || i + dir < 0) dir = -dir;
-        return i + dir;
-      });
-    }, 900);
-    return () => window.clearInterval(timer);
-  }, [touched, still]);
 
   // Ease each pillar toward its height; write SVG directly instead of re-rendering per frame.
   React.useEffect(() => {
@@ -170,8 +157,7 @@ export function BigOFigure({ lang }: { lang: Lang }) {
   }, [n, still]);
 
   const steer = (next: number) => {
-    setTouched(true);
-    setIndex(Math.max(0, Math.min(N_VALUES.length - 1, next)));
+        setIndex(Math.max(0, Math.min(N_VALUES.length - 1, next)));
   };
   const worst = RATES[RATES.length - 1];
   const readout = `n = ${formatCount(n, lang)} · ${worst.label}: ${formatTime(secondsOf(worst.steps(n)), lang)}`;

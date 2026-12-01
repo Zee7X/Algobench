@@ -8,14 +8,14 @@ export function TrackIndex({ id, lang }: { id: TrackId; lang: Lang }) {
   const track = trackOf(id);
   return (
     <main>
-      <section className="band band-blue page-head">
+      <section className="band band-dark page-head">
         <div className="wrap">
           <span className="tag">{id.toUpperCase()}</span>
           <h1 className="display-xl">{tr(track.title, lang)}</h1>
           <p className="lead">{tr(track.summary, lang)}</p>
         </div>
       </section>
-      <section className="band band-paper">
+      <section className="band band-alt">
         <div className="wrap">
           <TopicList track={track} ready={READY} lang={lang} />
         </div>

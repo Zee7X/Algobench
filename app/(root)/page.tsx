@@ -1,6 +1,6 @@
 import { LangRedirect } from "@/components/site/LangRedirect";
 
-// "/" has no content of its own: it sends visitors to /id/ or /en/ from the browser language.
+// "/" has no content of its own: it sends every visitor to the English site.
 export default function Root() {
   return <LangRedirect />;
 }

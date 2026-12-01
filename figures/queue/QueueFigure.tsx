@@ -115,7 +115,6 @@ export function QueueFigure({ lang }: { lang: Lang }) {
   const [q, setQ] = React.useState<Ring>(() => [4, 7, 2].reduce((r, v) => enqueue(r, v).q, empty()));
   const [next, setNext] = React.useState(5);
   const [log, setLog] = React.useState<string[]>([]);
-  const [touched, setTouched] = React.useState(false);
   const qRef = React.useRef(q);
   qRef.current = q;
   const nextRef = React.useRef(next);
@@ -146,13 +145,6 @@ export function QueueFigure({ lang }: { lang: Lang }) {
     say(tRef.current.removed(r.value, order(r.q).join(", ")));
   }, []);
 
-  React.useEffect(() => {
-    if (touched || still) return;
-    let i = 0;
-    const plan = ["e", "e", "d", "e", "d", "e", "d", "d", "e", "e"];
-    const timer = window.setInterval(() => (plan[i++ % plan.length] === "e" ? doEnqueue() : doDequeue()), 1400);
-    return () => window.clearInterval(timer);
-  }, [touched, still, doEnqueue, doDequeue]);
 
   // Arms turn the short way round to their pocket.
   React.useEffect(() => {
@@ -189,8 +181,7 @@ export function QueueFigure({ lang }: { lang: Lang }) {
   }, [q, still]);
 
   const act = (fn: () => void) => () => {
-    setTouched(true);
-    fn();
+        fn();
   };
   const items = order(q);
   const readout = `${q.size}/${CAPACITY} · head ${q.head} · tail ${tailOf(q)}`;

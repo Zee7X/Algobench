@@ -109,7 +109,6 @@ export function BinarySearchFigure({ lang }: { lang: Lang }) {
   const still = useStillness();
   const [target, setTarget] = React.useState(41);
   const [shown, setShown] = React.useState(0);
-  const [touched, setTouched] = React.useState(false);
   const { steps, index } = React.useMemo(() => binarySteps(VALUES, target), [target]);
   const step: Step | undefined = steps[shown - 1];
   const done = shown >= steps.length;
@@ -118,18 +117,6 @@ export function BinarySearchFigure({ lang }: { lang: Lang }) {
   // What is left after this step; a hit narrows it to the found block.
   const range = !step ? { lo: 0, hi: N - 1 } : step.verdict === "found" ? { lo: step.mid, hi: step.mid } : { lo, hi };
 
-  // Idle tour: run a search, then pick another target.
-  React.useEffect(() => {
-    if (touched || still) return;
-    const timer = window.setInterval(() => {
-      setShown((s) => {
-        if (s < steps.length) return s + 1;
-        setTarget(VALUES[Math.floor(Math.random() * N)]);
-        return 0;
-      });
-    }, 1100);
-    return () => window.clearInterval(timer);
-  }, [touched, still, steps.length]);
 
   const stateOf = (i: number): "in" | "out" | "mid" | "found" => {
     if (step && i === step.mid) return step.verdict === "found" ? "found" : "mid";
@@ -137,12 +124,10 @@ export function BinarySearchFigure({ lang }: { lang: Lang }) {
     return i >= range.lo && i <= range.hi ? "in" : "out";
   };
   const touch = (fn: () => void) => () => {
-    setTouched(true);
-    fn();
+        fn();
   };
   const choose = (v: number) => {
-    setTouched(true);
-    setTarget(v);
+        setTarget(v);
     setShown(0);
   };
   const say = !step

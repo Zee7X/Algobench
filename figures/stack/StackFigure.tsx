@@ -141,7 +141,6 @@ export function StackFigure({ lang }: { lang: Lang }) {
   const [stack, setStack] = React.useState<number[]>([3, 8, 5]);
   const [next, setNext] = React.useState(1);
   const [log, setLog] = React.useState<string[]>([]);
-  const [touched, setTouched] = React.useState(false);
   const [leaving, setLeaving] = React.useState<{ value: number; at: number } | null>(null);
   const plates = React.useRef<Map<number, SVGGElement | null>>(new Map());
   const platform = React.useRef<SVGGElement | null>(null);
@@ -187,14 +186,6 @@ export function StackFigure({ lang }: { lang: Lang }) {
     say(tRef.current.popped(r.value, r.stack.join(", ")));
   }, []);
 
-  // Idle tour: push, push, pop, … until someone uses the controls.
-  React.useEffect(() => {
-    if (touched || still) return;
-    let i = 0;
-    const plan = ["push", "push", "pop", "push", "pop", "pop", "push", "pop"];
-    const timer = window.setInterval(() => (plan[i++ % plan.length] === "push" ? doPush() : doPop()), 1500);
-    return () => window.clearInterval(timer);
-  }, [touched, still, doPush, doPop]);
 
   // Ease every plate (and the platform) toward its slot.
   React.useEffect(() => {
@@ -248,8 +239,7 @@ export function StackFigure({ lang }: { lang: Lang }) {
   }, [leaving, still]);
 
   const act = (fn: () => void) => () => {
-    setTouched(true);
-    fn();
+        fn();
   };
   const top = peek(stack);
   const readout = stack.length ? t.readout(stack.length, top) : t.readoutEmpty;

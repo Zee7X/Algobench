@@ -17,11 +17,6 @@ export function LangSwitch({ lang }: { lang: Lang }) {
           aria-current={l === lang ? "true" : undefined}
           hrefLang={l}
           lang={l}
-          onClick={() => {
-            try {
-              window.localStorage.setItem("algobench.lang", l);
-            } catch {}
-          }}
         >
           {l.toUpperCase()}
         </Link>
