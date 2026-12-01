@@ -20,6 +20,15 @@ import { lesson as hashSet } from "./dsa/hash-set";
 import { lesson as rekursi } from "./dsa/rekursi";
 import { lesson as baseCase } from "./dsa/base-case";
 import { lesson as rekursiVsIterasi } from "./dsa/rekursi-vs-iterasi";
+import { lesson as binarySearchJawaban } from "./dsa/binary-search-jawaban";
+import { lesson as sortingSederhana } from "./dsa/sorting-sederhana";
+import { lesson as mergeSort } from "./dsa/merge-sort";
+import { lesson as quickSort } from "./dsa/quick-sort";
+import { lesson as stabilitasSort } from "./dsa/stabilitas-sort";
+import { lesson as twoPointers } from "./dsa/two-pointers";
+import { lesson as slidingWindow } from "./dsa/sliding-window";
+import { lesson as prefixSum } from "./dsa/prefix-sum";
+import { lesson as greedy } from "./dsa/greedy";
 
 export const LESSONS: Record<string, Lesson> = {
   "dsa/algoritma": algoritma,
@@ -41,6 +50,15 @@ export const LESSONS: Record<string, Lesson> = {
   "dsa/base-case": baseCase,
   "dsa/rekursi-vs-iterasi": rekursiVsIterasi,
   "dsa/binary-search": binarySearch,
+  "dsa/binary-search-jawaban": binarySearchJawaban,
+  "dsa/sorting-sederhana": sortingSederhana,
+  "dsa/merge-sort": mergeSort,
+  "dsa/quick-sort": quickSort,
+  "dsa/stabilitas-sort": stabilitasSort,
+  "dsa/two-pointers": twoPointers,
+  "dsa/sliding-window": slidingWindow,
+  "dsa/prefix-sum": prefixSum,
+  "dsa/greedy": greedy,
   "backend/n-plus-one": nPlusOne,
 };
 
