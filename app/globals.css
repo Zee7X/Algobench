@@ -483,3 +483,18 @@ input:focus { border-color: var(--soft); outline: none; }
 }
 .sp-swipe { display: none; }
 @media (max-width: 560px) { .sp-swipe { display: block; margin: 6px 0 0; font: 12px var(--mono-f); color: var(--muted); text-align: center; } }
+
+/* Real objects: only the body takes the state colour; parts stay neutral. */
+.bd-block[data-kind] > .iso-solid > .iso-top, .bd-block[data-kind] > .iso-solid > .iso-shade { transition: fill .25s ease; }
+.bd-block[data-kind][data-state="active"] > .iso-solid > .iso-top { fill: var(--accent); }
+.bd-block[data-kind][data-state="active"] > .iso-solid > .iso-shade { fill: color-mix(in srgb, var(--accent) 70%, var(--anatomy-shade-2)); }
+.bd-block[data-kind][data-state="active"] > .iso-face-text { fill: var(--accent-ink); }
+.bd-block[data-kind][data-state="done"] > .iso-face-text, .bd-block[data-kind][data-state="compare"] > .iso-face-text { fill: var(--text); }
+.bd-link[data-state="active"] .iso-line { stroke-width: 1.6; }
+@media (prefers-reduced-motion: reduce) { .bd-block[data-kind] > .iso-solid > * { transition: none; } }
+.iso-roof { fill: var(--anatomy-shade-2); stroke: var(--anatomy-edge, var(--anatomy-mid)); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.iso-roof[data-side="front"] { fill: var(--anatomy-top); }
+.bd-block[data-kind="house"][data-state="active"] > .iso-roof { fill: var(--accent); }
+.bd-block[data-kind="house"][data-state="compare"] > .iso-roof { fill: color-mix(in srgb, var(--accent) 45%, var(--anatomy-top)); }
+.bd-block[data-kind="house"][data-state="done"] > .iso-roof { fill: color-mix(in srgb, var(--ok) 60%, var(--anatomy-top)); }
+.bd-block[data-kind="house"][data-state="mark"] > .iso-roof { stroke: var(--accent); stroke-width: 1.2; }

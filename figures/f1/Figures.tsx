@@ -4,6 +4,13 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { bubbleFrames, diffFrames, loopFrames, rateLimitFrames, renderFrames, virtualFrames } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_LOOP = objects([[/^st\d/, "drawer"], [/^ta/, "envelope"], [/^o\d/, "card"]]);
+const AS_DIFF = objects([[/^[on]\d/, "card"]]);
+const AS_TIMING = objects([[/^k\d/, "keycap"], [/^f\d/, "envelope"]]);
+const AS_VIRTUAL = objects([[/^r\d/, "card"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
@@ -31,6 +38,7 @@ export function LoopFigure({ lang }: { lang: Lang }) {
       label={t("Tumpukan call stack di kiri. Di kanan, antrean microtask (belakang) dan task (depan). Di depan, apa yang sudah tercetak.", "The call stack pile on the left. On the right, the microtask queue (back) and the task queue (front). In front, what has been printed.")}
       caption={t("JavaScript di halaman berjalan di satu thread. Event loop hanya mengambil pekerjaan berikutnya saat call stack kosong.", "JavaScript on a page runs on one thread. The event loop only picks up the next job when the call stack is empty.")}
       frames={frames}
+      as={AS_LOOP}
       camera={{ height: 380 }}
     >
       <Toggle value={p} set={setP} options={[["order", t("urutan cetak", "print order")], ["blocking", t("loop yang memblokir", "a blocking loop")]]} />
@@ -69,6 +77,7 @@ export function DiffFigure({ lang }: { lang: Lang }) {
       label={t("Daftar lama di belakang, daftar baru di depan. Garis menghubungkan elemen yang dicocokkan React.", "The old list at the back, the new list in front. Lines join the elements React matches up.")}
       caption={t("React mencari perubahan DOM sesedikit mungkin. Key memberi tahu elemen mana yang sama di kedua daftar.", "React looks for the fewest DOM changes. Keys tell it which elements are the same in both lists.")}
       frames={frames}
+      as={AS_DIFF}
       camera={{ height: 300 }}
     >
       <Toggle value={mode} set={setMode} options={[["index", t("tanpa key", "no keys")], ["key", "key={item.id}"]]} />
@@ -113,7 +122,8 @@ export function TimingFigure({ lang }: { lang: Lang }) {
       ]}
       caption={t("Situs tidak perlu bertanya ke server untuk setiap huruf. Ia bisa menunggu orang berhenti mengetik, atau membatasi seberapa sering bertanya.", "A site doesn't need to ask the server for every letter. It can wait for the person to stop typing, or cap how often it asks.")}
       frames={frames}
-      camera={{ height: 300, text: 1.5, elevation: 40, azimuth: 90 }}
+      as={AS_TIMING}
+      camera={{ height: 320 }}
     >
       <Toggle value={mode} set={setMode} options={[["raw", t("tanya setiap huruf", "ask on every letter")], ["debounce", t("tunggu jeda (debounce)", "wait for a pause (debounce)")], ["throttle", t("batasi (throttle)", "cap it (throttle)")]]} />
     </StepPlayer>
@@ -132,6 +142,7 @@ export function VirtualFigure({ lang }: { lang: Lang }) {
       label={t("Dua puluh baris pertama dari daftar. Bidang tipis menandai layar; baris yang terlihat menyala. Baris yang benar-benar ada di DOM berdiri, yang tidak ada hanya bayangan.", "The first twenty rows of the list. A thin band marks the viewport; visible rows light up. Rows that really exist in the DOM stand up; the rest are just outlines.")}
       caption={t("Pengguna hanya melihat beberapa baris sekaligus. Virtualization hanya membuat baris itu.", "The user only sees a few rows at a time. Virtualization only creates those rows.")}
       frames={frames}
+      as={AS_VIRTUAL}
       camera={{ height: 280 }}
     >
       <Toggle value={mode} set={setMode} options={[["all", t("render semua", "render everything")], ["virtual", "virtualization"]]} />

@@ -4,6 +4,12 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { hashFrames, loadFactorFrames, seenFrames } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_HASHFUNCTION = objects([[/^k\d/, "card"], [/^b\d/, "drawer"]]);
+const AS_LOADFACTOR = objects([[/^b\d/, "drawer"], [/^e-/, "card"]]);
+const AS_HASHSET = objects([[/^a\d/, "locker"], [/^s\d/, "drawer"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
@@ -20,6 +26,7 @@ export function HashFunctionFigure({ lang }: { lang: Lang }) {
       label={t("Huruf-huruf sebuah key di baris belakang, dengan kode angkanya; delapan bucket di baris depan. Bucket hasil hash menyala di akhir.", "The letters of a key in the back row with their number codes; eight buckets in the front row. The resulting bucket lights up at the end.")}
       caption={t("Coba listen dan silent dengan cara 'jumlahkan': hasilnya sama, karena penjumlahan tidak peduli urutan huruf. Dengan cara '× 31', urutan ikut dihitung dan keduanya berpisah.", "Try listen and silent with 'add up': they land in the same bucket, because adding ignores letter order. With '× 31', order counts and the two split up.")}
       frames={frames}
+      as={AS_HASHFUNCTION}
       camera={{ height: 320 }}
     >
       <span className="muted">key:</span>
@@ -51,6 +58,7 @@ export function LoadFactorFigure({ lang }: { lang: Lang }) {
       label={t("Sebaris bucket dengan entri bertumpuk di atasnya. Saat load factor melewati 0,75, jumlah bucket digandakan dan semua entri dipindah.", "A row of buckets with entries stacked on them. When the load factor passes 0.75, the number of buckets doubles and every entry moves.")}
       caption={t("Delapan key dimasukkan satu per satu. Angka di pojok kanan bawah adalah entri dibagi bucket.", "Eight keys go in one by one. The number in the bottom-right corner is entries divided by buckets.")}
       frames={frames}
+      as={AS_LOADFACTOR}
       camera={{ height: 340 }}
     />
   );
@@ -73,6 +81,7 @@ export function HashSetFigure({ lang }: { lang: Lang }) {
       label={t("Input di baris belakang, isi Set di baris depan. Setiap angka dicek di Set, lalu ditambahkan kalau belum ada.", "The input in the back row, the Set's contents in the front row. Each number is checked in the Set, then added if it isn't there.")}
       caption={t("Set hanya menjawab satu pertanyaan, 'ada atau tidak?', tapi menjawabnya dalam satu langkah.", "A Set answers just one question, 'is it there?', but it answers in one step.")}
       frames={frames}
+      as={AS_HASHSET}
       camera={{ height: 300 }}
     >
       <span className="muted">{t("daftar:", "list:")}</span>

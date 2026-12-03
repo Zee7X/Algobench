@@ -4,6 +4,11 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { coinFrames, gridFrames, lcsFrames, memoFrames } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_MEMO = objects([[/^m\d/, "card"]]);
+const AS_CLASSICDP = objects([[/^c\d/, "locker"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
@@ -19,6 +24,7 @@ export function MemoFigure({ lang }: { lang: Lang }) {
       label={t("Setiap balok adalah satu panggilan fungsi fib; f3 berarti fib(3). Tree tumbuh satu panggilan per langkah. Dengan memo, baris di depan mencatat jawaban yang sudah diketahui.", "Each block is one call to fib; f3 means fib(3). The tree grows by one call per step. With a memo, the row in front records answers already known.")}
       caption={t("Tanpa memo, f3 dihitung dua kali dan f2 tiga kali. Dengan memo, setiap nilai dihitung sekali dan sisanya diambil dari catatan.", "Without a memo, f3 is worked out twice and f2 three times. With a memo, every value is worked out once and the rest is read from the notes.")}
       frames={frames}
+      as={AS_MEMO}
       camera={{ height: 420 }}
     >
       <button type="button" className="button" aria-pressed={!memo} onClick={() => setMemo(false)}>
@@ -66,6 +72,7 @@ export function ClassicDpFigure({ lang }: { lang: Lang }) {
       label={mode === "coins" ? t("Sebaris kotak untuk jumlah 0 sampai 6. Setiap kotak berisi jumlah koin paling sedikit untuk jumlah itu; kotak yang dilihat untuk mengisinya ikut menyala.", "A row of cells for amounts 0 to 6. Each cell holds the fewest coins for that amount; the cells looked at to fill it light up too.") : t("Tabel dengan CAKE di sisi kiri dan COKE di atas. Setiap kotak berisi panjang huruf bersama terpanjang untuk awalan kedua kata; tinggi balok mengikuti angkanya.", "A table with CAKE down the side and COKE along the top. Each cell holds the longest common subsequence for the two prefixes; block height follows the number.")}
       caption={t("Masalah besar dijawab dari jawaban masalah yang lebih kecil, yang sudah tercatat di tabel.", "The big problem is answered from the answers to smaller problems, already recorded in the table.")}
       frames={frames}
+      as={AS_CLASSICDP}
       camera={{ height: 400 }}
     >
       <button type="button" className="button" aria-pressed={mode === "coins"} onClick={() => setMode("coins")}>

@@ -6,7 +6,9 @@ import { fnv1a } from "@/figures/hash-map/model";
 import type { Lang } from "@/lib/i18n";
 
 const L = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
-const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 26, h = 10, sub?: string, d = 14): Block => ({ id, x, y, w, d, h, label, state, sub });
+const DRUMS = new Set(["db", "p", "r1", "r2", "keys"]);
+const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 28, h = 10, sub?: string, d = 14): Block =>
+  DRUMS.has(id) ? { id, x, y, w: Math.max(w * 0.8, 22), d: Math.max(d, w * 0.8), h: Math.max(h, 12), label, state, sub, kind: "database" } : { id, x, y, w, d, h, label, state, sub, kind: "server" };
 const note = (x: number, y: number, text: string, tone: "hi" | "mid" | "lo" = "mid") => ({ x, y, text, tone });
 
 // ---------------------------------------------------------------------------
@@ -222,7 +224,7 @@ export function queueFrames(mode: "sync" | "queue", lang: Lang): Frame[] {
 
   function syncScene(done: string[], cur: number): Frame["scene"] {
     const blocks: Block[] = [box("api", 0, 0, cur >= 0 ? t("API · menunggu", "API · waiting") : "API", cur >= 0 ? "compare" : "idle", 34, 10), box("mail", 46, 0, t("penyedia email", "email provider"), cur >= 0 ? "active" : "idle", 34, 8)];
-    users.forEach((u, i) => blocks.push({ id: `c${u}`, x: cellX(i, 4, 16), y: 30, w: 12, d: 10, h: 6, label: u, state: i === cur ? "compare" : done.includes(u) ? "done" : "idle" }));
+    users.forEach((u, i) => blocks.push({ id: `c${u}`, x: cellX(i, 4, 18), y: 30, w: 9, h: 10, sub: u, state: i === cur ? "compare" : done.includes(u) ? "done" : "idle", kind: "person" }));
     const links: Link[] = cur >= 0 ? [{ from: [cellX(cur, 4, 16), 30], to: [0, 0], directed: true, gap: 8, state: "active" }, { from: [0, 0], to: [46, 0], directed: true, gap: 17, state: "active" }] : [];
     return { blocks, links };
   }
@@ -235,27 +237,41 @@ export function raceFrames(mode: "race" | "atomic", lang: Lang): Frame[] {
   const t = L(lang);
   const frames: Frame[] = [];
   let stock = 1;
-  let sold = 0;
-  const scene = (a: string, b: string, aState: BlockState, bState: BlockState, link?: "a" | "b" | "both"): Frame["scene"] => ({
-    blocks: [box("a", -40, 20, a, aState, 34, 8), box("b", 40, 20, b, bState, 34, 8), box("db", 0, -16, t(`stok = ${stock}`, `stock = ${stock}`), stock < 0 || sold > 1 ? "compare" : "idle", 34, 12, t(`terjual ${sold}`, `${sold} sold`))],
-    links: [...(link === "a" || link === "both" ? [{ from: [-40, 20] as [number, number], to: [0, -16] as [number, number], directed: true, gap: 10, state: "active" as const }] : []), ...(link === "b" || link === "both" ? [{ from: [40, 20] as [number, number], to: [0, -16] as [number, number], directed: true, gap: 10, state: "active" as const }] : [])],
-    notes: [note(-40, 34, "Ana"), note(40, 34, "Budi")],
-  });
-  frames.push({ scene: scene("Ana", "Budi", "idle", "idle"), say: t("Tinggal 1 tiket konser. Ana dan Budi menekan Beli di milidetik yang sama, ditangani dua proses server berbeda.", "One concert ticket left. Ana and Budi press Buy in the same millisecond, handled by two different server processes."), readout: t("stok 1", "stock 1") });
+  const owners: string[] = []; // who holds a ticket
+  const A: [number, number] = [-50, 14], B: [number, number] = [50, 14], DB: [number, number] = [0, -24];
+  const scene = (o: { a: string; b: string; aState: BlockState; bState: BlockState; link?: "a" | "b" | "both"; dbState?: BlockState }): Frame["scene"] => {
+    const blocks: Block[] = [
+      { id: "ana", x: A[0], y: A[1], w: 12, h: 13, kind: "person", state: o.aState },
+      { id: "budi", x: B[0], y: B[1], w: 12, h: 13, kind: "person", state: o.bState },
+      { id: "ana-sign", x: A[0], y: A[1] + 26, w: 44, h: 10, kind: "sign", label: `Ana: ${o.a}`, state: o.aState === "active" ? "active" : "idle" },
+      { id: "budi-sign", x: B[0], y: B[1] + 26, w: 44, h: 10, kind: "sign", label: `Budi: ${o.b}`, state: o.bState === "active" ? "active" : "idle" },
+      { id: "db", x: DB[0], y: DB[1], w: 30, d: 34, h: 16, kind: "database", label: t(`stok ${stock}`, `stock ${stock}`), state: o.dbState ?? (owners.length > 1 ? "compare" : "idle"), sub: t(`terjual ${owners.length}`, `${owners.length} sold`) },
+    ];
+    if (stock > 0 && owners.length === 0) blocks.push({ id: "t-desk", x: DB[0] + 30, y: DB[1] + 6, w: 18, d: 10, kind: "ticket", label: t("TIKET", "TICKET"), state: "idle" });
+    owners.forEach((who, i) => {
+      const at = who === "Ana" ? A : B;
+      blocks.push({ id: `t-${who}-${i}`, x: at[0] + (who === "Ana" ? 18 : -18), y: at[1] - 2, w: 18, d: 10, kind: "ticket", label: t("TIKET", "TICKET"), state: owners.length > 1 ? "compare" : "done" });
+    });
+    const links: Link[] = [];
+    if (o.link === "a" || o.link === "both") links.push({ from: A, to: DB, directed: true, gap: 16, state: "active" });
+    if (o.link === "b" || o.link === "both") links.push({ from: B, to: DB, directed: true, gap: 16, state: "active" });
+    return { blocks, links };
+  };
+  frames.push({ scene: scene({ a: t("mau beli", "wants one"), b: t("mau beli", "wants one"), aState: "idle", bState: "idle" }), say: t("Tinggal 1 tiket konser. Ana dan Budi menekan Beli di milidetik yang sama, ditangani dua proses server berbeda.", "One concert ticket left. Ana and Budi press Buy in the same millisecond, handled by two different server processes."), readout: t("stok 1", "stock 1") });
   if (mode === "race") {
-    frames.push({ scene: scene(t("baca stok: 1", "read stock: 1"), t("baca stok: 1", "read stock: 1"), "compare", "compare", "both"), say: t("Keduanya menjalankan SELECT stock dan sama-sama melihat 1. Keduanya menyimpulkan: masih ada, boleh beli.", "Both run SELECT stock and both see 1. Both conclude: there's one left, go ahead."), readout: t("stok 1", "stock 1") });
+    frames.push({ scene: scene({ a: t("lihat: stok 1", "sees: stock 1"), b: t("lihat: stok 1", "sees: stock 1"), aState: "compare", bState: "compare", link: "both" }), say: t("Keduanya bertanya ke database: \"berapa stoknya?\" Keduanya mendapat jawaban 1, dan keduanya menyimpulkan: masih ada, boleh beli.", "Both ask the database: \"how much stock?\" Both get the answer 1, and both conclude: there's one left, go ahead."), readout: t("stok 1", "stock 1") });
     stock = 0;
-    sold = 1;
-    frames.push({ scene: scene(t("tulis stok = 0", "write stock = 0"), t("menunggu", "waiting"), "active", "compare", "a"), say: t("Ana menulis stock = 1 - 1 = 0 dan membuat pesanan.", "Ana writes stock = 1 - 1 = 0 and creates an order."), readout: t("stok 0", "stock 0") });
-    sold = 2;
-    frames.push({ scene: scene(t("terjual", "sold"), t("tulis stok = 0", "write stock = 0"), "done", "active", "b"), say: t("Budi juga menulis stock = 1 - 1 = 0, memakai angka 1 yang ia baca tadi, dan membuat pesanan.", "Budi also writes stock = 1 - 1 = 0, using the 1 he read earlier, and creates an order."), readout: t("stok 0", "stock 0") });
-    frames.push({ scene: scene(t("punya tiket", "has a ticket"), t("punya tiket", "has a ticket"), "compare", "compare"), say: t("Stok terlihat benar (0), tapi 2 tiket terjual untuk 1 kursi. Tidak ada error di log. Ini race condition: hasilnya tergantung urutan waktu yang tidak bisa diatur.", "Stock looks right (0), but 2 tickets were sold for 1 seat. No error in the logs. This is a race condition: the result depends on timing nobody controls."), readout: t("oversold!", "oversold!") });
+    owners.push("Ana");
+    frames.push({ scene: scene({ a: t("tulis: stok 0", "writes: stock 0"), b: t("menunggu", "waiting"), aState: "active", bState: "compare", link: "a" }), say: t("Ana menulis stok = 1 - 1 = 0 dan mendapat tiket.", "Ana writes stock = 1 - 1 = 0 and gets the ticket."), readout: t("stok 0", "stock 0") });
+    owners.push("Budi");
+    frames.push({ scene: scene({ a: t("punya tiket", "has a ticket"), b: t("tulis: stok 0", "writes: stock 0"), aState: "done", bState: "active", link: "b" }), say: t("Budi juga menulis stok = 1 - 1 = 0, memakai angka 1 yang ia lihat tadi, dan juga mendapat tiket.", "Budi also writes stock = 1 - 1 = 0, using the 1 he saw earlier, and gets a ticket too."), readout: t("stok 0", "stock 0") });
+    frames.push({ scene: scene({ a: t("punya tiket", "has a ticket"), b: t("punya tiket", "has a ticket"), aState: "compare", bState: "compare" }), say: t("Stok terlihat benar (0), tapi 2 tiket terjual untuk 1 kursi, dan tidak ada pesan error. Ini race condition: hasilnya tergantung siapa yang lebih cepat di celah antara melihat dan menulis.", "Stock looks right (0), but 2 tickets were sold for 1 seat, and there's no error. This is a race condition: the result depends on who's quicker in the gap between looking and writing."), readout: t("terjual dobel!", "oversold!") });
     return frames;
   }
   stock = 0;
-  sold = 1;
-  frames.push({ scene: scene("UPDATE … WHERE stock > 0", t("menunggu kunci baris", "waits for the row lock"), "active", "mark", "both"), say: t("Keduanya menjalankan UPDATE tickets SET stock = stock - 1 WHERE stock > 0. Database mengunci baris itu: Ana duluan, Budi menunggu. Untuk Ana, 1 baris berubah.", "Both run UPDATE tickets SET stock = stock - 1 WHERE stock > 0. The database locks that row: Ana goes first, Budi waits. For Ana, 1 row changes."), readout: t("stok 0", "stock 0") });
-  frames.push({ scene: scene(t("terjual", "sold"), t("0 baris berubah", "0 rows changed"), "done", "out", "b"), say: t("Kunci dilepas, UPDATE milik Budi berjalan. Sekarang stock = 0, jadi WHERE stock > 0 tidak cocok: 0 baris berubah. Aplikasi melihat angka 0 dan menjawab 'habis'.", "The lock is released and Budi's UPDATE runs. Now stock = 0, so WHERE stock > 0 doesn't match: 0 rows change. The app sees 0 and replies 'sold out'."), readout: t("stok 0", "stock 0") });
-  frames.push({ scene: scene(t("punya tiket", "has a ticket"), t("habis", "sold out"), "done", "out"), say: t("Satu kursi, satu tiket. Pemeriksaan dan pengurangan terjadi dalam satu perintah yang atomik, jadi tidak ada celah di antara 'baca' dan 'tulis'.", "One seat, one ticket. The check and the decrement happen in a single atomic statement, so there's no gap between 'read' and 'write'."), readout: t("benar", "correct") });
+  owners.push("Ana");
+  frames.push({ scene: scene({ a: t("ambil kalau ada", "take it if any"), b: t("antre di kunci", "waits at the lock"), aState: "active", bState: "mark", link: "both", dbState: "mark" }), say: t("Keduanya mengirim satu perintah: \"kurangi stok kalau masih lebih dari 0\". Database mengunci barisnya: Ana duluan, Budi menunggu. Ana mendapat tiket.", "Both send one instruction: \"reduce stock if it's still above 0\". The database locks the row: Ana goes first, Budi waits. Ana gets the ticket."), readout: t("stok 0", "stock 0") });
+  frames.push({ scene: scene({ a: t("punya tiket", "has a ticket"), b: t("0 berubah", "0 changed"), aState: "done", bState: "out", link: "b" }), say: t("Kunci dilepas, perintah Budi berjalan. Stok sudah 0, jadi syaratnya tidak terpenuhi dan tidak ada yang berubah. Aplikasi menjawab Budi: \"habis\".", "The lock is released and Budi's instruction runs. Stock is already 0, so the condition isn't met and nothing changes. The app tells Budi: \"sold out\"."), readout: t("stok 0", "stock 0") });
+  frames.push({ scene: scene({ a: t("punya tiket", "has a ticket"), b: t("habis", "sold out"), aState: "done", bState: "out" }), say: t("Satu kursi, satu tiket. Memeriksa dan mengurangi terjadi dalam satu perintah yang tidak bisa disela, jadi tidak ada celah di antara melihat dan menulis.", "One seat, one ticket. Checking and reducing happen in one instruction nothing can interrupt, so there's no gap between looking and writing."), readout: t("benar", "correct") });
   return frames;
 }

@@ -4,6 +4,13 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { answerSearchFrames, mergeSortFrames, quickSortFrames, simpleSortFrames, stabilityFrames, type Person, type SimpleSort } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_ANSWERSEARCH = objects([[/^c\d/, "locker"]]);
+const AS_SIMPLESORT = objects([[/^c\d/, "book"]]);
+const AS_QUICKSORT = objects([[/^c\d/, "book"]]);
+const AS_STABILITY = objects([[/^c\d/, "card"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
@@ -25,6 +32,7 @@ export function AnswerSearchFigure({ lang }: { lang: Lang }) {
         { mark: "raised", label: t("Kapasitas yang masih mungkin", "Capacities still possible") },
       ]}
       frames={frames}
+      as={AS_ANSWERSEARCH}
     >
       <button type="button" className="button" aria-pressed={mode === "binary"} onClick={() => setMode("binary")}>
         binary search
@@ -54,6 +62,7 @@ export function SimpleSortFigure({ lang }: { lang: Lang }) {
       label={t("Sebaris balok setinggi nilainya. Balok yang sedang dibandingkan atau ditukar menyala; yang sudah di tempat akhirnya ditandai selesai.", "A row of blocks as tall as their values. The blocks being compared or swapped light up; the ones in their final place are marked done.")}
       caption={t("Ketiganya membandingkan angka berpasangan dan butuh sekitar n² langkah di kasus terburuk. Coba data hampir urut: insertion sort jauh lebih cepat.", "All three compare numbers in pairs and need about n² steps in the worst case. Try the nearly sorted data: insertion sort is much faster there.")}
       frames={frames}
+      as={AS_SIMPLESORT}
     >
       {(["bubble", "selection", "insertion"] as const).map((k) => (
         <button key={k} type="button" className="button" aria-pressed={k === kind} onClick={() => setKind(k)}>
@@ -78,7 +87,7 @@ export function MergeSortFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig 4.4"
       title={t("Mengurutkan kertas ujian", "Sorting exam papers")}
-      label={t("Balok-balok adalah kertas ujian; angka di depannya adalah nilai, dan makin tinggi baloknya makin besar nilainya. Celah memisahkan tumpukan. Di akhir, baris depan adalah hasil yang sudah urut.", "The blocks are exam papers; the number on each is its score, and taller means higher. Gaps separate the piles. At the end, the front row is the sorted result.")}
+      label={t("Kertas-kertas ujian di atas meja; angka yang dilingkari adalah nilainya. Celah memisahkan tumpukan. Di depan ada baki tempat kertas yang sudah urut dikumpulkan.", "Exam papers on a desk; the circled number is the score. Gaps separate the piles. In front is a tray where the sorted papers are collected.")}
       legend={[
         { state: "compare", label: t("dua kertas yang sedang dibandingkan", "the two papers being compared") },
         { state: "active", label: t("yang lebih kecil, dipindah sekarang", "the lower one, moving now") },
@@ -86,7 +95,7 @@ export function MergeSortFigure({ lang }: { lang: Lang }) {
       ]}
       caption={t("Menggabungkan dua tumpukan yang sudah urut itu mudah. Merge sort memakai trik itu berulang kali.", "Merging two sorted piles is easy. Merge sort uses that trick over and over.")}
       frames={frames}
-      camera={{ height: 400, text: 1.5, azimuth: 90, elevation: 34 }}
+      camera={{ height: 420, text: 1.25, azimuth: 70, elevation: 46 }}
     />
   );
 }
@@ -107,6 +116,7 @@ export function QuickSortFigure({ lang }: { lang: Lang }) {
       label={t("Sebaris balok setinggi nilainya. Pivot ditandai; balok yang lebih kecil dari pivot menyala dan berkumpul di kiri.", "A row of blocks as tall as their values. The pivot is marked; blocks smaller than the pivot light up and gather on the left.")}
       caption={t("Setiap partisi menaruh satu pivot di tempat akhirnya. Kalau pivot membagi rata, cepat; kalau pivot selalu yang terbesar, lambat.", "Every partition puts one pivot in its final place. An even split is fast; a pivot that is always the largest is slow.")}
       frames={frames}
+      as={AS_QUICKSORT}
     >
       <span className="muted">{t("data:", "data:")}</span>
       {sets.map(([name], i) => (
@@ -138,6 +148,7 @@ export function StabilityFigure({ lang }: { lang: Lang }) {
       label={t("Lima balok, masing-masing berisi skor dan nama. Di bawah tiap balok tertulis posisi awalnya.", "Five blocks, each holding a score and a name. Under each block is its original position.")}
       caption={t("Sort yang stabil tidak pernah menukar dua data yang dianggap sama. Itu penting saat Anda mengurutkan bertahap: misalnya menurut nama dulu, lalu menurut skor.", "A stable sort never swaps two items it considers equal. That matters when you sort in stages: by name first, then by score.")}
       frames={frames}
+      as={AS_STABILITY}
     >
       <button type="button" className="button" aria-pressed={kind === "stable"} onClick={() => setKind("stable")}>
         {t("stabil (insertion)", "stable (insertion)")}

@@ -127,8 +127,8 @@ export function greedyFrames(coins: number[], amount: number, lang: Lang): Frame
   const taken: number[] = [];
   const w = 18, pitch = 22;
   const scene = (focus?: number, extra: Block[] = []): Frame["scene"] => {
-    const tray = row(sorted.map((c) => ({ label: String(c), state: c === focus ? "active" : "idle" })), { pitch, w, prefix: "coin", index: false });
-    const hand = taken.map((c, i): Block => ({ id: `t${i}`, x: cellX(i, Math.max(taken.length, 1), pitch), y: 34, w, d: 12, h: 6, label: String(c), state: "done" }));
+    const tray = row(sorted.map((c) => ({ label: String(c), state: c === focus ? "active" : "idle" })), { pitch, w, prefix: "coin", index: false }).map((b) => ({ ...b, kind: "coin" as const }));
+    const hand = taken.map((c, i): Block => ({ id: `t${i}`, x: cellX(i, Math.max(taken.length, 1), pitch), y: 34, w, d: 12, h: 3, label: String(c), state: "done", kind: "coin" }));
     return { blocks: [...tray, ...hand, ...extra], notes: [{ x: cellX(0, sorted.length, pitch) - 26, y: 0, text: t("koin", "coins"), tone: "mid" }, { x: cellX(0, Math.max(taken.length, 1), pitch) - 26, y: 34, text: t("diambil", "taken"), tone: "mid" }] };
   };
   frames.push({ scene: scene(), say: t(`Kembalian ${amount}. Aturan greedy: selalu ambil koin terbesar yang masih muat.`, `Give ${amount} in change. The greedy rule: always take the biggest coin that still fits.`), readout: t(`sisa ${amount}`, `left ${amount}`) });
