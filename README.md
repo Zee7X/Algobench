@@ -1,63 +1,71 @@
 # Algobench
 
-**Cara kerja aplikasi yang Anda pakai setiap hari, dijelaskan dengan gambar yang bisa Anda gerakkan sendiri.**
+**How the apps you use every day really work, explained with pictures you move yourself.**
 
-Buka situsnya: **https://zee7x.github.io/Algobench/**
+Open the site: **https://zee7x.github.io/Algobench/**
 
-![Beranda Algobench](docs/screenshots/beranda.png)
+![Algobench home page](docs/screenshots/home.png)
 
-## Apa itu Algobench?
+## What is Algobench?
 
-Algobench adalah situs belajar gratis tentang ide-ide di balik perangkat lunak: bagaimana data disusun, bagaimana komputer mencari dan mengurutkan dengan cepat, dan masalah apa yang muncul saat sebuah aplikasi dipakai ribuan orang sekaligus.
+Algobench is a free learning site about the ideas behind software: how data is arranged, how computers search and sort quickly, and what goes wrong when thousands of people use an app at once.
 
-Setiap topik dijelaskan dengan **gambar interaktif**. Anda menekan Putar atau Maju, lalu melihat langkah demi langkah apa yang sebenarnya terjadi, dengan penjelasan dalam bahasa sehari-hari di setiap langkah. Anda tidak perlu bisa membaca kode. Bagi yang bisa, contoh kodenya tersedia di bagian yang bisa dibuka.
+Every topic comes with an **interactive picture**. You press Play or Step and watch what actually happens, one step at a time, with a plain-language sentence for each step. You don't need to read code. If you can, code examples sit in sections you can open.
 
-- **Untuk pemula maupun programmer.** Ringkasan sederhana tampil lebih dulu; detail teknis dilipat di bawahnya.
-- **Dua bahasa.** Bahasa Indonesia dan English, dengan isi yang sama.
-- **Gratis dan tanpa akun.** Progres belajar hanya disimpan di browser Anda.
+- **For beginners and programmers alike.** A simple summary comes first; the technical details are folded underneath.
+- **Two languages.** English and Bahasa Indonesia, with the same content.
+- **Free, no account.** Your progress is stored only in your browser.
 
-## Isinya
+## What's inside
 
-| Jalur | Isi | Contoh pertanyaan yang dijawab |
+| Track | Contents | An example question it answers |
 |---|---|---|
-| **Struktur data & algoritma** | 48 topik dalam 11 modul | Kenapa mencari kata di kamus jauh lebih cepat daripada membaca dari halaman pertama? |
-| **Studi kasus backend** | 15 topik | Bagaimana dua orang bisa membeli tiket konser terakhir di detik yang sama, dan cara mencegahnya? |
-| **Studi kasus frontend** | 12 topik | Kenapa kotak pencarian tidak perlu bertanya ke server setiap kali Anda mengetik satu huruf? |
+| **Data structures & algorithms** | 48 topics in 11 modules | Why is looking a word up in a dictionary so much faster than reading from page one? |
+| **Backend case studies** | 15 topics | How can two people buy the last concert ticket in the same second, and how do you stop it? |
+| **Frontend case studies** | 12 topics | Why doesn't a search box need to ask the server every time you type a letter? |
 
-Ditambah halaman **Latihan** review kode, dan **Kamus istilah** berisi 50 istilah yang dijelaskan dengan bahasa sehari-hari.
+There is also a code-review **Practice** page and a **Glossary** of 50 terms explained in everyday words.
 
-## Tampilannya
+## A look around
 
-**Mulai dari sini.** Penjelasan singkat untuk yang belum pernah memprogram: apa arti ketiga jalur, dan cara membaca gambarnya.
+**Start here.** A short introduction for people who have never programmed: what the three tracks are and how to read the pictures.
 
-![Bagian Mulai dari sini di beranda](docs/screenshots/mulai-dari-sini.png)
+![The Start here section on the home page](docs/screenshots/start-here.png)
 
-**Daftar topik.** Setiap topik bernomor, berurutan dari dasar ke lanjut.
+**Topic list.** Every topic is numbered, in order from the basics to advanced.
 
-![Daftar topik DSA dengan nomor](docs/screenshots/daftar-topik.png)
+![Numbered list of DSA topics](docs/screenshots/topic-list.png)
 
-**Gambar interaktif.** Kalimat "Perhatikan" memberi tahu apa yang harus dilihat, warna selalu dijelaskan, dan kalimat di bawah gambar menjelaskan setiap langkah.
+**Interactive pictures.** A "Watch" line tells you what to look at, every colour is explained, and the sentence under the picture describes each step.
 
-| Mencari di binary search tree | Mengetik di kotak pencarian (debounce) |
+| Searching a binary search tree | Typing in a search box (debounce) |
 |---|---|
-| ![Gambar binary search tree](docs/screenshots/gambar-bst.png) | ![Gambar debounce](docs/screenshots/gambar-debounce.png) |
+| ![Binary search tree figure](docs/screenshots/figure-bst.png) | ![Debounce figure](docs/screenshots/figure-debounce.png) |
 
-**Studi kasus nyata.** Contohnya: dua pembeli dan satu tiket terakhir, dan kenapa toko bisa menjual dua tiket untuk satu kursi.
+**A real object for every topic.** Instead of plain numbered boxes, each picture uses a thing you already know: a train of wagons for a linked list, books of different heights for sorting, houses joined by roads for a graph, and cardboard boxes for code bundles.
 
-![Gambar race condition dua pembeli](docs/screenshots/gambar-transaction.png)
+| Linked list: a train of wagons | Quick sort: books by height |
+|---|---|
+| ![Linked list drawn as train wagons](docs/screenshots/obj-linked-list.png) | ![Quick sort drawn as books](docs/screenshots/obj-quick-sort.png) |
+| **BFS: houses on a map** | **Bundle splitting: boxes of code** |
+| ![BFS drawn as houses joined by roads](docs/screenshots/obj-bfs.png) | ![Bundle splitting drawn as cardboard boxes](docs/screenshots/obj-bundle.png) |
 
-**Kamus istilah.** Setiap istilah dijelaskan tanpa jargon dan ditautkan ke topik yang membahasnya.
+**Real case studies.** For example: two buyers, one last ticket, and why a shop can sell two tickets for one seat.
 
-![Halaman Kamus istilah](docs/screenshots/kamus.png)
+![Race condition figure with two buyers](docs/screenshots/figure-transaction.png)
 
-**Nyaman di ponsel.** Gambar tetap terbaca dan bisa digeser ke samping.
+**Glossary.** Every term is explained without jargon and linked to the topics that cover it.
 
-<img src="docs/screenshots/ponsel.png" alt="Tampilan topik di ponsel" width="320">
+![Glossary page](docs/screenshots/glossary.png)
 
-## Untuk pengembang
+**Works on phones.** Pictures stay readable and can be swiped sideways.
 
-Algobench dibuat dengan Next.js sebagai situs statis dan di-deploy otomatis ke GitHub Pages. Cara menjalankan, struktur folder, dan cara menambah topik ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Kebutuhan produk dan bisnis ada di [docs/PRD.md](docs/PRD.md) dan [docs/BRD.md](docs/BRD.md).
+<img src="docs/screenshots/phone.png" alt="A topic figure on a phone" width="320">
 
-## Atribusi
+## For developers
 
-Gambar isometrik dibangun dengan kit [Anatomy](https://github.com/wheresryan22/anatomy) karya Ryan, berlisensi MIT.
+Algobench is a static Next.js site, deployed automatically to GitHub Pages. How to run it, the folder layout, and how to add a topic are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Product and business requirements are in [docs/PRD.md](docs/PRD.md) and [docs/BRD.md](docs/BRD.md).
+
+## Credits
+
+The isometric pictures are built with the [Anatomy](https://github.com/wheresryan22/anatomy) kit by Ryan, MIT licensed.
