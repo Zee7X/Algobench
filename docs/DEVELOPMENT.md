@@ -1,42 +1,42 @@
-# Catatan pengembangan
+# Development notes
 
-## Menjalankan
+## Running
 
-Butuh Node.js 20.9 atau lebih baru.
+Requires Node.js 20.9 or newer.
 
 ```sh
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # menulis situs statis ke out/
+npm run build      # writes the static site to out/
 npm run typecheck
 ```
 
-Situs dibangun sebagai static export (`output: "export"`): tanpa server dan tanpa database. Folder `out/` bisa di-host di Vercel, GitHub Pages, atau hosting statis lain. Progres belajar disimpan di `localStorage` browser.
+The site is built as a static export (`output: "export"`): no server and no database. The `out/` folder can be hosted on Vercel, GitHub Pages, or any other static host. Learning progress is stored in the browser's `localStorage`.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` membangun situs dan menerbitkannya ke GitHub Pages setiap ada push ke `main`. Aktifkan sekali di **Settings → Pages → Source: GitHub Actions**. Situs akan tersedia di `https://<user>.github.io/Algobench/`.
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The site is then available at `https://<user>.github.io/Algobench/`.
 
-## Struktur
+## Layout
 
 ```
-app/[lang]/       Route per bahasa: /id/... dan /en/... (beranda, dsa, backend, frontend, practice, kamus, about)
-app/(root)/       "/" mengarahkan ke /en/ (bahasa default)
-lib/i18n.ts       Bahasa yang didukung dan teks antarmuka
-components/       Komponen halaman
-components/iso/   Kit visual Anatomy (MIT, lihat components/iso/LICENSE)
-content/          Materi per topik dan latihan; content/index.ts menandai topik yang siap
-figures/          Figure interaktif per topik: frames.ts (langkah) dan Figures.tsx
-components/board/ Mesin figure langkah-demi-langkah (Board, StepPlayer, tata letak tree)
-content/beginner.ts  Kalimat "Perhatikan" dan ringkasan pemula untuk setiap topik
-content/glossary.ts  Isi halaman Kamus istilah
-lib/curriculum.ts Daftar modul dan topik, urutan, serta relasi "dibangun dari"
-lib/progress.ts   Progres belajar di localStorage
-docs/             BRD dan PRD
+app/[lang]/       Routes per language: /id/... and /en/... (home, dsa, backend, frontend, practice, kamus, about)
+app/(root)/       "/" redirects to /en/ (the default language)
+lib/i18n.ts       Supported languages and interface text
+components/       Page components
+components/iso/   Anatomy visual kit (MIT, see components/iso/LICENSE)
+content/          Lesson text per topic and practice items; content/index.ts marks which topics are ready
+figures/          Interactive figures per topic: frames.ts (the steps) and Figures.tsx
+components/board/ Step-by-step figure engine (Board, StepPlayer, tree layout)
+content/beginner.ts  The "Watch" line and beginner summary for every topic
+content/glossary.ts  Content of the Glossary page
+lib/curriculum.ts Modules and topics, their order, and the "built from" relations
+lib/progress.ts   Learning progress in localStorage
+docs/             BRD and PRD
 ```
 
-Untuk menambah atau mengubah topik, edit `lib/curriculum.ts`. Halaman, navigasi, dan kotak "Dibangun dari / Dipakai di" dibuat otomatis dari file itu. Untuk mengisi materi sebuah topik, buat `content/<jalur>/<topik>.tsx` dan daftarkan di `content/index.ts`. Setiap materi menerima `lang` dan memakai `pick(lang)` untuk menulis teks dua bahasa; judul di kurikulum ditulis sebagai `{ id, en }`.
+To add or change a topic, edit `lib/curriculum.ts`. Pages, navigation, and the "Built from / Used in" boxes are generated from that file. To write a topic's lesson, create `content/<track>/<topic>.tsx` and register it in `content/index.ts`. Every lesson receives `lang` and uses `pick(lang)` to write text in both languages; titles in the curriculum are written as `{ id, en }`.
 
-`scripts/check.sh <perintah>` menyajikan `out/` di http://localhost:4173 selama perintah berjalan, untuk pengecekan screenshot.
+`scripts/check.sh <command>` serves `out/` at http://localhost:4173 while the command runs, for screenshot checks.
 
-Nomor topik (0.1, 4.4, B10, F5) dan label gambar dihitung otomatis dari urutan di `lib/curriculum.ts` lewat `numberOf()`. Untuk merujuk topik lain di teks pelajaran, pakai `<TopicRef id="dsa/kasus-tepi" lang={lang} />`, jangan menulis nomornya manual.
+Topic numbers (0.1, 4.4, B10, F5) and figure labels are worked out from the order in `lib/curriculum.ts` by `numberOf()`. To refer to another topic in lesson text, use `<TopicRef id="dsa/kasus-tepi" lang={lang} />` instead of typing the number by hand.
