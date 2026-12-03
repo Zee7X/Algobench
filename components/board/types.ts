@@ -19,6 +19,8 @@ export interface Block {
   /** Small text on the floor in front of the block (an index, a name). */
   sub?: string;
   state?: BlockState;
+  /** Draw as a real object instead of a plain block. */
+  kind?: "paper" | "post" | "person" | "database" | "ticket" | "sign";
 }
 
 export interface Link {
@@ -31,6 +33,8 @@ export interface Link {
   state?: "idle" | "active" | "done" | "out";
   /** Text at the middle of the line (an edge weight). */
   label?: string;
+  /** Draw the line in the air at this height (a rope between two posts) instead of on the floor. */
+  z?: number;
 }
 
 export interface Scene {
@@ -38,6 +42,8 @@ export interface Scene {
   links?: Link[];
   /** Floor text that belongs to no block. */
   notes?: Array<{ x: number; y: number; text: string; tone?: "hi" | "mid" | "lo" }>;
+  /** Trays and mats lying under the objects. */
+  trays?: Array<{ x: number; y: number; w: number; d: number; label?: string }>;
 }
 
 export interface Frame {
@@ -68,6 +74,13 @@ export function boundsOf(frames: Frame[], pad = 0): Bounds {
       y0 = Math.min(y0, b.y - d);
       y1 = Math.max(y1, b.y + d + (b.sub ? 8 : 0));
       z1 = Math.max(z1, (b.z ?? 0) + (b.h ?? 10));
+    }
+  for (const f of frames)
+    for (const t of f.scene.trays ?? []) {
+      x0 = Math.min(x0, t.x - t.w / 2 - 2);
+      x1 = Math.max(x1, t.x + t.w / 2 + 2);
+      y0 = Math.min(y0, t.y - t.d / 2 - 2);
+      y1 = Math.max(y1, t.y + t.d / 2 + 6);
     }
   // Floor labels count too, so text at the edge of a figure is never cut off.
   for (const f of frames)

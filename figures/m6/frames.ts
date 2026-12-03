@@ -93,9 +93,9 @@ export function bstFrames(target: number, mode: "search" | "insert", lang: Lang)
   const frames: Frame[] = [];
   const path: string[] = [];
   const draw = (r: BNode, cur?: string, found?: string, fresh?: string): Frame["scene"] => {
-    const nodes = layoutBinary(r, 20);
+    const nodes = layoutBinary(r, 22);
     const on = new Set(path);
-    return treeScene(nodes, (k) => (k === fresh || k === found ? "done" : k === cur ? "compare" : on.has(k) ? "mark" : "idle"), (k) => (on.has(k) || k === fresh ? "active" : "idle"));
+    return treeScene(nodes, (k) => (k === fresh || k === found ? "done" : k === cur ? "active" : on.has(k) ? "mark" : "idle"), (k) => (on.has(k) || k === fresh ? "active" : "idle"), { posts: true, w: 18 });
   };
   const goal = mode === "search" ? t(`Kita mencari angka ${target}.`, `We're looking for the number ${target}.`) : t(`Kita ingin menyimpan angka baru, ${target}, di tempat yang benar.`, `We want to store a new number, ${target}, in the right place.`);
   frames.push({ scene: draw(root), say: t(`Angka-angka ini disusun dengan satu aturan: di setiap simpang, angka yang lebih kecil ada di cabang kiri, yang lebih besar di cabang kanan. ${goal} Mulai dari puncak.`, `These numbers are arranged by one rule: at every fork, smaller numbers are down the left branch and bigger ones down the right. ${goal} Start at the top.`), readout: t("0 kali melihat", "0 looks") });

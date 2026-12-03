@@ -78,7 +78,7 @@ export function MergeSortFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig 4.4"
       title={t("Mengurutkan kertas ujian", "Sorting exam papers")}
-      label={t("Balok-balok adalah kertas ujian; angka di depannya adalah nilai, dan makin tinggi baloknya makin besar nilainya. Celah memisahkan tumpukan. Di akhir, baris depan adalah hasil yang sudah urut.", "The blocks are exam papers; the number on each is its score, and taller means higher. Gaps separate the piles. At the end, the front row is the sorted result.")}
+      label={t("Kertas-kertas ujian di atas meja; angka yang dilingkari adalah nilainya. Celah memisahkan tumpukan. Di depan ada baki tempat kertas yang sudah urut dikumpulkan.", "Exam papers on a desk; the circled number is the score. Gaps separate the piles. In front is a tray where the sorted papers are collected.")}
       legend={[
         { state: "compare", label: t("dua kertas yang sedang dibandingkan", "the two papers being compared") },
         { state: "active", label: t("yang lebih kecil, dipindah sekarang", "the lower one, moving now") },
@@ -86,7 +86,7 @@ export function MergeSortFigure({ lang }: { lang: Lang }) {
       ]}
       caption={t("Menggabungkan dua tumpukan yang sudah urut itu mudah. Merge sort memakai trik itu berulang kali.", "Merging two sorted piles is easy. Merge sort uses that trick over and over.")}
       frames={frames}
-      camera={{ height: 400, text: 1.5, azimuth: 90, elevation: 34 }}
+      camera={{ height: 420, text: 1.25, azimuth: 70, elevation: 46 }}
     />
   );
 }

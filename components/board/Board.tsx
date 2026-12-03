@@ -4,6 +4,7 @@ import * as React from "react";
 import * as k from "@/components/iso/iso-kit";
 import { IsoFigure } from "@/components/iso/react/draw";
 import type { Block, Bounds, Scene } from "./types";
+import { OBJECTS, traySvg } from "./objects";
 
 export interface BoardCamera {
   width: number;
@@ -43,6 +44,8 @@ function blockSvg(b: Block, P: k.Projection, ts = 1) {
   const w = b.w ?? 12, d = b.d ?? 12, h = b.h ?? 10, z = b.z ?? 0;
   const plan = { x: b.x - w / 2, y: b.y - d / 2, w, d, r: Math.min(1.2, w / 8) };
   const state = b.state ?? "idle";
+  const draw = b.kind ? OBJECTS[b.kind] : undefined;
+  if (draw) return `<g class="bd-block" data-state="${state}" data-kind="${b.kind}">${draw(b, P, ts)}</g>`;
   const parts = [k.solidSvg(k.slabOf(plan, z, h, P, 2, 0.4), { tone: state === "ghost" ? "lo" : "hi", crease: "lo", lit: state === "active" })];
   if (b.label) {
     const size = Math.min(h * 0.55 * ts, (w * 1.5) / Math.max(1, b.label.length), 7 * ts, ts > 1 ? h * 0.8 : Infinity);
@@ -53,6 +56,7 @@ function blockSvg(b: Block, P: k.Projection, ts = 1) {
 
 export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: number; w: number; d: number; r: number }, ts = 1) {
   const out = [plateSvg(plate, P)];
+  for (const t of scene.trays ?? []) out.push(traySvg(t, P, ts));
   // Floor text first, then links, then blocks: a block hides the ends of the lines under it.
   for (const b of scene.blocks)
     if (b.sub) out.push(k.faceTextSvg(k.topMatrix([b.x, b.y + (b.d ?? 12) / 2 + 6], 0, P, "x"), b.sub, { size: 3.6 * ts, tone: b.state === "out" ? "lo" : "mid", anchor: "middle" }));
@@ -69,7 +73,8 @@ export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: n
       y1 -= ((y1 - y0) / len) * g;
       dot = k.dotsSvg([k.iso([x1, y1, 0.05], P)], { size: 1.6, tone: "hi" });
     }
-    out.push(`<g class="bd-link" data-state="${state}">${k.lineSvg(k.lineOnTop([x0, y0], [x1, y1], 0.05, P), { tone: state === "active" ? "hi" : state === "out" ? "faint" : "mid" })}${dot}</g>`);
+    const path = l.z ? k.segment([x0, y0, l.z], [x1, y1, l.z], P) : k.lineOnTop([x0, y0], [x1, y1], 0.05, P);
+    out.push(`<g class="bd-link" data-state="${state}">${k.lineSvg(path, { tone: state === "active" ? "hi" : state === "out" ? "faint" : "mid" })}${dot}</g>`);
     if (l.label) out.push(k.faceTextSvg(k.topMatrix([(x0 + x1) / 2, (y0 + y1) / 2 + 4], 0.05, P, "x"), l.label, { size: 3.6 * ts, tone: state === "active" ? "hi" : "mid", anchor: "middle" }));
   }
   const order = [...scene.blocks].sort((a, b) => k.depthOf([a.x, a.y, a.z ?? 0], P) - k.depthOf([b.x, b.y, b.z ?? 0], P));

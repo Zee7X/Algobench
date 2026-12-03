@@ -104,10 +104,16 @@ export function RaceFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig B11"
       title={t("Dua pembeli, satu tiket terakhir", "Two buyers, one last ticket")}
-      label={t("Request Ana di kiri, request Budi di kanan, baris stok di database di belakang. Panah menunjukkan siapa yang sedang membaca atau menulis.", "Ana's request on the left, Budi's on the right, the stock row in the database at the back. Arrows show who is reading or writing.")}
+      label={t("Ana di kiri dan Budi di kanan, masing-masing dengan papan yang menunjukkan apa yang sedang mereka lakukan. Di belakang, database berisi stok tiket, dengan satu tiket di sebelahnya. Panah menunjukkan siapa yang sedang bertanya ke database.", "Ana on the left and Budi on the right, each with a sign showing what they are doing. At the back, the database holding the ticket stock, with one ticket beside it. Arrows show who is asking the database.")}
       caption={t("Masalahnya ada di celah antara membaca stok dan menulis stok. Request lain bisa masuk ke celah itu.", "The problem is the gap between reading the stock and writing it. Another request can slip into that gap.")}
       frames={frames}
-      camera={{ height: 320 }}
+      camera={{ height: 400, text: 1.2, azimuth: 60, elevation: 34 }}
+      legend={[
+        { state: "active", label: t("sedang menulis / mendapat tiket", "writing / getting the ticket") },
+        { state: "compare", label: t("sedang melihat stok, atau tiket dobel", "looking at stock, or a double ticket") },
+        { state: "mark", label: t("menunggu kunci", "waiting for the lock") },
+        { state: "done", label: t("punya tiket yang sah", "holds a valid ticket") },
+      ]}
     >
       <Toggle value={mode} set={setMode} options={[["race", t("baca lalu tulis", "read, then write")], ["atomic", t("UPDATE atomik", "atomic UPDATE")]]} />
     </StepPlayer>

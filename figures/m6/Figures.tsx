@@ -51,15 +51,15 @@ export function BstFigure({ lang }: { lang: Lang }) {
       lang={lang}
       fig="Fig 6.2"
       title={t("Mencari dengan belok kiri atau kanan", "Searching by turning left or right")}
-      label={t("Angka-angka tersusun seperti pohon terbalik: puncaknya di belakang, cabangnya menyebar ke depan. Jalur yang menyala adalah jalan yang sudah ditempuh.", "The numbers are arranged like an upside-down tree: the top at the back, branches spreading towards you. The lit path is the way taken so far.")}
+      label={t("Papan-papan angka di atas tiang, dihubungkan tali seperti pohon: puncaknya di belakang, cabangnya menyebar ke depan. Tali yang menyala adalah jalan yang sudah ditempuh.", "Number signs on posts, joined by ropes like a tree: the top at the back, branches spreading towards you. The lit ropes are the way taken so far.")}
       legend={[
-        { state: "compare", label: t("angka yang sedang dilihat", "the number being looked at") },
+        { state: "active", label: t("papan yang sedang dilihat", "the sign being looked at") },
         { state: "mark", label: t("jalan yang sudah dilewati", "the way taken so far") },
         { state: "done", label: t("ketemu / tempat menyimpan", "found / where it's stored") },
       ]}
       caption={t("Ini binary search dalam bentuk pohon, dan pohon ini bisa bertambah tanpa menggeser angka lain.", "This is binary search in tree form, and the tree can grow without moving any other number.")}
       frames={frames}
-      camera={{ height: 420, text: 1.5, azimuth: 90, elevation: 62 }}
+      camera={{ height: 440, text: 1.2, azimuth: 64, elevation: 36 }}
     >
       {options.map(([name], i) => (
         <button key={i} type="button" className="button" aria-pressed={i === o} onClick={() => setO(i)}>
