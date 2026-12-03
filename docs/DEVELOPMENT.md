@@ -40,3 +40,21 @@ To add or change a topic, edit `lib/curriculum.ts`. Pages, navigation, and the "
 `scripts/check.sh <command>` serves `out/` at http://localhost:4173 while the command runs, for screenshot checks.
 
 Topic numbers (0.1, 4.4, B10, F5) and figure labels are worked out from the order in `lib/curriculum.ts` by `numberOf()`. To refer to another topic in lesson text, use `<TopicRef id="dsa/kasus-tepi" lang={lang} />` instead of typing the number by hand.
+
+## Figure objects
+
+Every block on a figure is drawn as a real object from `components/board/objects.ts` (locker, wagon, book, card, drawer, house, envelope, keycap, page, crate, server, database, person, coin, and more). A block picks its object in this order:
+
+1. its own `kind` in `frames.ts`, for example `{ id: "db", kind: "database", ... }`;
+2. the figure's `as` map on `<StepPlayer>`;
+3. otherwise a plain `tile`.
+
+Build the `as` map with `objects()` from `components/board/as.ts`, at module level so the board isn't redrawn on every render. The first id pattern that matches wins:
+
+```tsx
+const AS_LINKEDLIST = objects([[/^n\d/, "wagon"]]);
+
+<StepPlayer frames={frames} as={AS_LINKEDLIST} ... />
+```
+
+To add a new object, write a function `(block, projection, textScale) => svg` in `objects.ts`, register it in `OBJECTS`, and add its name to the `Kind` type in `components/board/types.ts`.
