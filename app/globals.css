@@ -492,3 +492,9 @@ input:focus { border-color: var(--soft); outline: none; }
 .bd-block[data-kind][data-state="done"] > .iso-face-text, .bd-block[data-kind][data-state="compare"] > .iso-face-text { fill: var(--text); }
 .bd-link[data-state="active"] .iso-line { stroke-width: 1.6; }
 @media (prefers-reduced-motion: reduce) { .bd-block[data-kind] > .iso-solid > * { transition: none; } }
+.iso-roof { fill: var(--anatomy-shade-2); stroke: var(--anatomy-edge, var(--anatomy-mid)); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.iso-roof[data-side="front"] { fill: var(--anatomy-top); }
+.bd-block[data-kind="house"][data-state="active"] > .iso-roof { fill: var(--accent); }
+.bd-block[data-kind="house"][data-state="compare"] > .iso-roof { fill: color-mix(in srgb, var(--accent) 45%, var(--anatomy-top)); }
+.bd-block[data-kind="house"][data-state="done"] > .iso-roof { fill: color-mix(in srgb, var(--ok) 60%, var(--anatomy-top)); }
+.bd-block[data-kind="house"][data-state="mark"] > .iso-roof { stroke: var(--accent); stroke-width: 1.2; }

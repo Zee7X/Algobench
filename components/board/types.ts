@@ -1,6 +1,10 @@
 // A board is a plate with blocks standing on it and lines drawn on its floor.
 // Arrays, linked lists, trees, graphs and tables are all built from these three things.
 
+export type Kind = "paper" | "post" | "person" | "database" | "ticket" | "sign" | "tile" | "flag" | "server" | "coin" | "card" | "locker" | "wagon" | "book" | "drawer" | "envelope" | "keycap" | "house" | "page" | "crate";
+/** Which object a figure draws each of its blocks as, when the block doesn't say. */
+export type AsMap = (b: Block) => Kind | undefined;
+
 export type BlockState = "idle" | "active" | "compare" | "done" | "out" | "mark" | "ghost";
 
 export interface Block {
@@ -20,7 +24,7 @@ export interface Block {
   sub?: string;
   state?: BlockState;
   /** Draw as a real object instead of a plain block. */
-  kind?: "paper" | "post" | "person" | "database" | "ticket" | "sign";
+  kind?: Kind;
 }
 
 export interface Link {

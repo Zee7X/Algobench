@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as k from "@/components/iso/iso-kit";
 import { IsoFigure } from "@/components/iso/react/draw";
-import type { Block, Bounds, Scene } from "./types";
+import type { AsMap, Block, Bounds, Scene } from "./types";
 import { OBJECTS, traySvg } from "./objects";
 
 export interface BoardCamera {
@@ -40,12 +40,14 @@ function plateSvg(plate: { x: number; y: number; w: number; d: number; r: number
   return out.join("");
 }
 
-function blockSvg(b: Block, P: k.Projection, ts = 1) {
+function blockSvg(b: Block, P: k.Projection, ts = 1, as?: AsMap) {
   const w = b.w ?? 12, d = b.d ?? 12, h = b.h ?? 10, z = b.z ?? 0;
   const plan = { x: b.x - w / 2, y: b.y - d / 2, w, d, r: Math.min(1.2, w / 8) };
   const state = b.state ?? "idle";
-  const draw = b.kind ? OBJECTS[b.kind] : undefined;
-  if (draw) return `<g class="bd-block" data-state="${state}" data-kind="${b.kind}">${draw(b, P, ts)}</g>`;
+  // Every block is drawn as an object; plain blocks become tiles.
+  const kind = b.kind ?? as?.(b) ?? "tile";
+  const draw = OBJECTS[kind];
+  if (draw) return `<g class="bd-block" data-state="${state}" data-kind="${kind}">${draw(b, P, ts)}</g>`;
   const parts = [k.solidSvg(k.slabOf(plan, z, h, P, 2, 0.4), { tone: state === "ghost" ? "lo" : "hi", crease: "lo", lit: state === "active" })];
   if (b.label) {
     const size = Math.min(h * 0.55 * ts, (w * 1.5) / Math.max(1, b.label.length), 7 * ts, ts > 1 ? h * 0.8 : Infinity);
@@ -54,7 +56,7 @@ function blockSvg(b: Block, P: k.Projection, ts = 1) {
   return `<g class="bd-block" data-state="${state}">${parts.join("")}</g>`;
 }
 
-export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: number; w: number; d: number; r: number }, ts = 1) {
+export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: number; w: number; d: number; r: number }, ts = 1, as?: AsMap) {
   const out = [plateSvg(plate, P)];
   for (const t of scene.trays ?? []) out.push(traySvg(t, P, ts));
   // Floor text first, then links, then blocks: a block hides the ends of the lines under it.
@@ -78,14 +80,14 @@ export function sceneSvg(scene: Scene, P: k.Projection, plate: { x: number; y: n
     if (l.label) out.push(k.faceTextSvg(k.topMatrix([(x0 + x1) / 2, (y0 + y1) / 2 + 4], 0.05, P, "x"), l.label, { size: 3.6 * ts, tone: state === "active" ? "hi" : "mid", anchor: "middle" }));
   }
   const order = [...scene.blocks].sort((a, b) => k.depthOf([a.x, a.y, a.z ?? 0], P) - k.depthOf([b.x, b.y, b.z ?? 0], P));
-  for (const b of order) out.push(blockSvg(b, P, ts));
+  for (const b of order) out.push(blockSvg(b, P, ts, as));
   return out.join("");
 }
 
-export function Board({ scene, bounds, camera, label }: { scene: Scene; bounds: Bounds; camera: BoardCamera; label: string }) {
+export function Board({ scene, bounds, camera, label, as }: { scene: Scene; bounds: Bounds; camera: BoardCamera; label: string; as?: AsMap }) {
   const { P, plate } = useProjection(bounds, camera);
   const ts = camera.text ?? 1;
-  const svg = React.useMemo(() => sceneSvg(scene, P, plate, ts), [scene, P, plate, ts]);
+  const svg = React.useMemo(() => sceneSvg(scene, P, plate, ts, as), [scene, P, plate, ts, as]);
   return (
     <IsoFigure width={camera.width} height={camera.height} label={label}>
       <g dangerouslySetInnerHTML={{ __html: svg }} />

@@ -33,10 +33,10 @@ function heapScene({ heap, state = () => "idle", array = true, dx = 0, levels, p
   const links: Link[] = [];
   heap.forEach((v, i) => {
     const [x, y] = heapXY(i, lv, pitch);
-    blocks.push({ id: `h${i}`, x: x + dx, y, w: 12, d: 10, h: 8, label: String(v), state: state(i) });
+    blocks.push({ id: `h${i}`, x: x + dx, y, w: 13, h: 10 - Math.floor(Math.log2(i + 1)) * 1.5, label: String(v), state: state(i), kind: "post" });
     if (i > 0) {
       const [px, py] = heapXY((i - 1) >> 1, lv, pitch);
-      links.push({ from: [px + dx, py], to: [x + dx, y], state: state(i) === "active" && state((i - 1) >> 1) === "active" ? "active" : "idle" });
+      links.push({ from: [px + dx, py], to: [x + dx, y], z: 8 - Math.floor(Math.log2(i + 1)) * 1.5, state: state(i) === "active" && state((i - 1) >> 1) === "active" ? "active" : "idle" });
     }
   });
   if (array) {

@@ -6,7 +6,9 @@ import { fnv1a } from "@/figures/hash-map/model";
 import type { Lang } from "@/lib/i18n";
 
 const L = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
-const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 26, h = 10, sub?: string, d = 14): Block => ({ id, x, y, w, d, h, label, state, sub });
+const DRUMS = new Set(["db", "p", "r1", "r2", "keys"]);
+const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 28, h = 10, sub?: string, d = 14): Block =>
+  DRUMS.has(id) ? { id, x, y, w: Math.max(w * 0.8, 22), d: Math.max(d, w * 0.8), h: Math.max(h, 12), label, state, sub, kind: "database" } : { id, x, y, w, d, h, label, state, sub, kind: "server" };
 const note = (x: number, y: number, text: string, tone: "hi" | "mid" | "lo" = "mid") => ({ x, y, text, tone });
 
 // ---------------------------------------------------------------------------
@@ -222,7 +224,7 @@ export function queueFrames(mode: "sync" | "queue", lang: Lang): Frame[] {
 
   function syncScene(done: string[], cur: number): Frame["scene"] {
     const blocks: Block[] = [box("api", 0, 0, cur >= 0 ? t("API · menunggu", "API · waiting") : "API", cur >= 0 ? "compare" : "idle", 34, 10), box("mail", 46, 0, t("penyedia email", "email provider"), cur >= 0 ? "active" : "idle", 34, 8)];
-    users.forEach((u, i) => blocks.push({ id: `c${u}`, x: cellX(i, 4, 16), y: 30, w: 12, d: 10, h: 6, label: u, state: i === cur ? "compare" : done.includes(u) ? "done" : "idle" }));
+    users.forEach((u, i) => blocks.push({ id: `c${u}`, x: cellX(i, 4, 18), y: 30, w: 9, h: 10, sub: u, state: i === cur ? "compare" : done.includes(u) ? "done" : "idle", kind: "person" }));
     const links: Link[] = cur >= 0 ? [{ from: [cellX(cur, 4, 16), 30], to: [0, 0], directed: true, gap: 8, state: "active" }, { from: [0, 0], to: [46, 0], directed: true, gap: 17, state: "active" }] : [];
     return { blocks, links };
   }

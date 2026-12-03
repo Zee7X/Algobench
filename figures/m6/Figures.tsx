@@ -4,6 +4,11 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { balanceFrames, bstFrames, btreeFrames, traversalFrames, trieFrames, type Order } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_TRAVERSAL = objects([[/^o\d/, "card"]]);
+const AS_BTREE = objects([[/^(root|k\d)/, "drawer"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 const tall = { height: 420 };
@@ -26,6 +31,7 @@ export function TraversalFigure({ lang }: { lang: Lang }) {
       label={t("Sebuah binary tree dengan 7 node; akar di belakang, daun paling dekat. Di depan, baris urutan terisi setiap kali sebuah node dicatat.", "A binary tree with 7 nodes; the root at the back, the leaves nearest. In front, the order row fills each time a node is recorded.")}
       caption={t("Tree dan node yang sama, hanya waktu pencatatannya yang berbeda. Jalur yang menyala adalah panggilan rekursif yang sedang berjalan.", "Same tree, same nodes; only the moment each one is recorded changes. The lit path is the recursive calls in progress.")}
       frames={frames}
+      as={AS_TRAVERSAL}
       camera={tall}
     >
       {names.map(([k, name]) => (
@@ -110,6 +116,7 @@ export function BtreeFigure({ lang }: { lang: Lang }) {
       label={t("Sebelas kunci yang sama disimpan dua cara: B-tree dengan beberapa kunci per node, atau binary tree dengan satu kunci per node.", "The same eleven keys stored two ways: a B-tree with several keys per node, or a binary tree with one key per node.")}
       caption={t("Membaca satu node dari disk jauh lebih lambat daripada membandingkan kunci di memori. Node yang lebar membuat tree pendek, jadi bacaannya lebih sedikit.", "Reading one node from disk is far slower than comparing keys in memory. Wide nodes make the tree short, so there are fewer reads.")}
       frames={frames}
+      as={AS_BTREE}
       camera={tall}
     >
       <button type="button" className="button" aria-pressed={mode === "btree"} onClick={() => setMode("btree")}>

@@ -4,6 +4,13 @@ import * as React from "react";
 import { StepPlayer } from "@/components/board/StepPlayer";
 import { dedupeFrames, findMaxFrames, linearSearchFrames, reverseFrames } from "./frames";
 import type { Lang } from "@/lib/i18n";
+import { objects } from "@/components/board/as";
+
+// The real object each figure draws its blocks as.
+const AS_FINDMAX = objects([[/^c\d/, "locker"]]);
+const AS_CASES = objects([[/^c\d/, "locker"]]);
+const AS_MEMORY = objects([[/^c\d/, "locker"], [/^tmp$/, "card"]]);
+const AS_HIDDENCOST = objects([[/^a\d/, "locker"], [/^s\d/, "drawer"]]);
 
 const pick = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
@@ -28,6 +35,7 @@ export function FindMaxFigure({ lang }: { lang: Lang }) {
         { mark: "raised", label: t("Angka yang belum diperiksa", "Numbers not checked yet") },
       ]}
       frames={frames}
+      as={AS_FINDMAX}
     >
       <span className="muted">{t("daftar:", "list:")}</span>
       {sets.map((set, i) => (
@@ -58,6 +66,7 @@ export function CasesFigure({ lang }: { lang: Lang }) {
       label={t("Sebaris delapan angka yang diperiksa dari kiri ke kanan sampai target ketemu.", "A row of eight numbers checked left to right until the target is found.")}
       caption={t("Algoritmanya sama, tapi jumlah langkahnya bergantung pada posisi target: 1 langkah kalau di depan, 8 kalau di belakang atau tidak ada.", "The algorithm is the same, but the number of steps depends on where the target is: 1 step at the front, 8 at the back or when it's missing.")}
       frames={frames}
+      as={AS_CASES}
     >
       <span className="muted">{t("cari:", "find:")}</span>
       {options.map(([name, v]) => (
@@ -81,6 +90,7 @@ export function MemoryFigure({ lang }: { lang: Lang }) {
       label={t("Membalik urutan tujuh balok, dengan membuat baris salinan atau dengan menukar ujung-ujungnya di tempat.", "Reversing seven blocks, either into a second copied row or by swapping the ends in place.")}
       caption={t("Kedua cara menghasilkan urutan yang sama. Cara salinan butuh tempat sebanyak datanya; cara tukar hanya butuh satu tempat sementara.", "Both ways give the same order. The copy needs as much room as the data; swapping needs just one temporary slot.")}
       frames={frames}
+      as={AS_MEMORY}
     >
       <span className="muted">{t("cara:", "way:")}</span>
       <button type="button" className="button" aria-pressed={mode === "copy"} onClick={() => setMode("copy")}>
@@ -105,6 +115,7 @@ export function HiddenCostFigure({ lang }: { lang: Lang }) {
       label={t("Menghapus duplikat dari delapan huruf. Baris atas adalah input, baris bawah adalah hasil; balok yang menyala adalah yang diperiksa pada langkah ini.", "Removing duplicates from eight letters. The top row is the input, the bottom row the result; lit blocks are the ones checked in this step.")}
       caption={t("Satu baris kode, includes, diam-diam memeriksa seluruh hasil setiap kali dipanggil. Set memeriksa dalam satu langkah.", "One line of code, includes, quietly checks the whole result every time it runs. A Set checks in one step.")}
       frames={frames}
+      as={AS_HIDDENCOST}
     >
       <span className="muted">{t("cek dengan:", "check with:")}</span>
       <button type="button" className="button" aria-pressed={mode === "list"} onClick={() => setMode("list")}>

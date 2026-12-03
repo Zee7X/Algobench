@@ -83,7 +83,7 @@ export function layoutTree(root: TNode, pitch = 16): Placed[] {
 
 /** Blocks and parent-child lines for a placed tree. */
 export function treeScene(nodes: Placed[], state: (key: string) => BlockState = () => "idle", edge: (child: string) => Link["state"] = () => "idle", opts: { w?: number; dy?: number; dx?: number; posts?: boolean } = {}): { blocks: Block[]; links: Link[] } {
-  const { w = 12, dy = 0, dx = 0, posts = false } = opts;
+  const { w = 12, dy = 0, dx = 0, posts = true } = opts;
   const at = new Map(nodes.map((n) => [n.key, n]));
   // As signposts, deeper levels stand a little lower, so the tree still reads top to bottom from the side.
   const postH = (n: Placed) => 11 - n.depth * 1.5;

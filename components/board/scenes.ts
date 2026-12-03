@@ -23,7 +23,7 @@ export const cellX = (i: number, n: number, pitch = PITCH, x0?: number) => (x0 ?
 export function pointers(at: Record<string, number | undefined>, n: number, { y = 22, pitch = PITCH, x0 }: { y?: number; pitch?: number; x0?: number } = {}): Block[] {
   const placed = new Map<number, string[]>();
   for (const [name, i] of Object.entries(at)) if (i !== undefined && i >= 0 && i < n) placed.set(i, [...(placed.get(i) ?? []), name]);
-  return [...placed].map(([i, names]) => ({ id: `p-${names.join("-")}`, x: cellX(i, n, pitch, x0), y, w: 12, d: 6, h: 4, label: names.join(","), state: "active" as BlockState }));
+  return [...placed].map(([i, names]) => ({ id: `p-${names.join("-")}`, x: cellX(i, n, pitch, x0), y, w: 12, d: 6, h: 4, label: names.join(","), state: "active" as BlockState, kind: "flag" as const }));
 }
 
 /** A whole scene from one row plus optional pointers and notes. */

@@ -6,7 +6,9 @@ import type { Lang } from "@/lib/i18n";
 const L = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
 
 /** A labelled box standing for a whole system part: a database, a cache, a server. */
-const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 30, h = 12, sub?: string): Block => ({ id, x, y, w, d: 14, h, label, state, sub });
+const DRUMS = new Set(["db", "p", "r1", "r2", "keys"]);
+const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 28, h = 10, sub?: string, d = 14): Block =>
+  DRUMS.has(id) ? { id, x, y, w: Math.max(w * 0.8, 22), d: Math.max(d, w * 0.8), h: Math.max(h, 12), label, state, sub, kind: "database" } : { id, x, y, w, d, h, label, state, sub, kind: "server" };
 const note = (x: number, y: number, text: string, tone: "hi" | "mid" | "lo" = "mid") => ({ x, y, text, tone });
 
 // ---------------------------------------------------------------------------
@@ -130,7 +132,7 @@ export function stampedeFrames(mode: "none" | "lock", lang: Lang): Frame[] {
   let queries = 0;
   const cx = (i: number) => cellX(i, N, P);
   const scene = (o: { cache: string; cacheState: BlockState; client: (i: number) => BlockState; toCache?: (i: number) => boolean; toDb?: (i: number) => boolean; db?: BlockState; dbLabel?: string }): Frame["scene"] => {
-    const clients = Array.from({ length: N }, (_, i): Block => ({ id: `c${i}`, x: cx(i), y: 36, w: 12, d: 10, h: 6, label: `u${i + 1}`, state: o.client(i) }));
+    const clients = Array.from({ length: N }, (_, i): Block => ({ id: `c${i}`, x: cx(i), y: 36, w: 9, h: 10, sub: `u${i + 1}`, state: o.client(i), kind: "person" }));
     const links: Link[] = [];
     for (let i = 0; i < N; i++) {
       if (o.toCache?.(i)) links.push({ from: [cx(i), 36], to: [0, 4], directed: true, gap: 8, state: "active" });

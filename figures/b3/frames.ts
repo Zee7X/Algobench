@@ -4,7 +4,9 @@ import type { Block, BlockState, Frame, Link } from "@/components/board/types";
 import type { Lang } from "@/lib/i18n";
 
 const L = (lang: Lang) => (id: string, en: string) => (lang === "id" ? id : en);
-const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 28, h = 10, sub?: string, d = 14): Block => ({ id, x, y, w, d, h, label, state, sub });
+const DRUMS = new Set(["db", "p", "r1", "r2", "keys"]);
+const box = (id: string, x: number, y: number, label: string, state: BlockState = "idle", w = 28, h = 10, sub?: string, d = 14): Block =>
+  DRUMS.has(id) ? { id, x, y, w: Math.max(w * 0.8, 22), d: Math.max(d, w * 0.8), h: Math.max(h, 12), label, state, sub, kind: "database" } : id === "u" ? { id, x, y, w: Math.max(w, 40), d, h: 9, label, state, sub, kind: "sign" } : { id, x, y, w, d, h, label, state, sub, kind: "server" };
 const note = (x: number, y: number, text: string, tone: "hi" | "mid" | "lo" = "mid") => ({ x, y, text, tone });
 const arrow = (from: [number, number], to: [number, number], gap = 9, state: Link["state"] = "active", label?: string): Link => ({ from, to, directed: true, gap, state, label });
 

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Plate } from "@/components/iso/react/draw";
 import type { KeyMark } from "@/components/iso/iso-kit";
 import { Board, type BoardCamera } from "./Board";
-import { boundsOf, type BlockState, type Frame } from "./types";
+import { boundsOf, type AsMap, type BlockState, type Frame } from "./types";
 import { usePlain } from "@/components/lesson/FigureNumber";
 import type { Lang } from "@/lib/i18n";
 
@@ -36,18 +36,20 @@ export interface StepPlayerProps {
   watch?: string;
   /** What each colour means in this figure, in everyday words. */
   legend?: Array<{ state: BlockState; label: string }>;
+  /** Which real object each block is drawn as (lockers, wagons, books, ...). */
+  as?: AsMap;
 }
 
 // Shows one frame at a time. The first time the figure scrolls into view it plays through once
 // and stops on the last frame; it never loops. Picking an option plays that option once.
 // Step, Back, Reset and the arrow keys stop playback. Reduced-motion users get no autoplay.
-export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children, watch, legend }: StepPlayerProps) {
+export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames, camera, children, watch, legend, as }: StepPlayerProps) {
   const t = S[lang];
   const pagePlain = usePlain();
   const [i, setI] = React.useState(0);
   const [playing, setPlaying] = React.useState(false);
   const last = frames.length - 1;
-  const cam: BoardCamera = { width: 640, height: 340, text: 1.3, azimuth: 90, elevation: 50, ...camera };
+  const cam: BoardCamera = { width: 640, height: 340, text: 1.25, azimuth: 64, elevation: 40, ...camera };
   // A legend for every figure: the figure's own words, or plain defaults for the colours it uses.
   const shown = React.useMemo(() => {
     if (legend?.length) return legend;
@@ -131,7 +133,7 @@ export function StepPlayer({ lang, fig, title, label, caption, keys = [], frames
             if (e.key === " ") (e.preventDefault(), toggle());
           }}
         >
-          <Board scene={frame.scene} bounds={bounds} camera={cam} label={label} />
+          <Board scene={frame.scene} bounds={bounds} camera={cam} label={label} as={as} />
         </div>
         <p className="sp-swipe" aria-hidden="true">
           {lang === "id" ? "Geser gambar ke samping untuk melihat semuanya" : "Swipe the picture sideways to see all of it"}
